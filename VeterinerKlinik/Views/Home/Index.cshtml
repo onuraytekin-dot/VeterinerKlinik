@@ -1,8 +1,15 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center py-4">
+    <h1 class="display-5">🐾 Veteriner Kliniği</h1>
+    <p class="lead text-muted">Randevu ve Hasta Takip Sistemi</p>
+
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p>Evcil hayvanlarınız için online randevu alın, aşı takvimini takip edin.</p>
+        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary me-2">Üye Ol</a>
+        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-primary">Giriş Yap</a>
+    }
 </div>

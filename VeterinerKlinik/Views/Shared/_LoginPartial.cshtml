@@ -1,27 +1,33 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using VeterinerKlinik.Models
-@inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
 <ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
+@if (User.Identity?.IsAuthenticated == true)
 {
+    var kullanici = await UserManager.GetUserAsync(User);
+    var rol = User.IsInRole(Roller.Admin) ? "Admin"
+            : User.IsInRole(Roller.Veteriner) ? "Veteriner"
+            : "Üye";
     <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
+        <span class="nav-link text-dark">
+            @(kullanici?.AdSoyad ?? User.Identity.Name)
+            <span class="badge bg-secondary ms-1">@rol</span>
+        </span>
     </li>
     <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
+        <form class="form-inline" asp-controller="Hesap" asp-action="Cikis" method="post">
+            <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
         </form>
     </li>
 }
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
+        <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        <a class="nav-link text-dark" asp-controller="Hesap" asp-action="Giris">Giriş Yap</a>
     </li>
 }
 </ul>
