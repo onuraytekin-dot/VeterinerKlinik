@@ -5,19 +5,45 @@ using VeterinerKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+// ---------- Veritabanı ----------
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("'DefaultConnection' bağlantı dizesi bulunamadı.");
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+// ---------- Identity (üyelik ve roller) ----------
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        // Hocanın verdiği admin şifresi "sau" olduğu için şifre kuralları gevşetildi
+        options.Password.RequiredLength = 3;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+
+        options.User.RequireUniqueEmail = true;
+        options.SignIn.RequireConfirmedAccount = false; // e-posta doğrulaması yok
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+// Giriş yapmamış kullanıcı yetkili bir sayfaya girerse giriş sayfasına,
+// rolü yetmeyen kullanıcı ise "erişim engellendi" sayfasına yönlendirilir
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.LogoutPath = "/Hesap/Cikis";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Uygulama açılırken bekleyen migration'lar uygulanır, roller ve admin hesabı oluşturulur
+await BaslangicVerisi.OlusturAsync(app.Services);
+
+// ---------- HTTP istek hattı ----------
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -25,14 +51,14 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication(); // Kim olduğunu belirle (çerez)
+app.UseAuthorization();  // Neye yetkisi olduğunu kontrol et (rol)
 
 app.MapStaticAssets();
 
@@ -40,8 +66,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
-app.MapRazorPages()
-   .WithStaticAssets();
 
 app.Run();
