@@ -1,0 +1,35 @@
+@model List<UzmanlikAlani>
+@{
+    ViewData["Title"] = "Uzmanlık Alanları";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Uzmanlık Alanları</h1>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Uzmanlık</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr><th>Uzmanlık Alanı</th><th>Hekimler</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td class="fw-semibold">@u.Ad</td>
+                    <td>
+                        @foreach (var v in u.Veterinerler.OrderBy(v => v.AdSoyad))
+                        {
+                            <span class="badge bg-light text-dark border me-1">@v.AdSoyad</span>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Duzenle" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Sil" asp-route-id="@u.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

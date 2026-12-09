@@ -1,0 +1,23 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Düzenle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Hizmeti Düzenle</h1>
+        <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+        <p class="text-muted small mt-3">
+            Not: Ücret veya süre değişikliği yalnızca yeni randevuları etkiler; mevcut randevular kendi ücretini korur.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

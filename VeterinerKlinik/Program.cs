@@ -1,9 +1,19 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ---------- Kültür (dil) ayarı ----------
+// Tarih ve gün adları Türkçe olsun (tr-TR), ama ondalık ayırıcı nokta olsun.
+// Sebep: HTML number input'ları ve jQuery Validation sayıları "750.50" biçiminde gönderir;
+// tr-TR'de nokta binlik ayırıcı olduğu için "750.50" yanlışlıkla 75050 okunurdu.
+var kultur = (CultureInfo)CultureInfo.GetCultureInfo("tr-TR").Clone();
+kultur.NumberFormat = (NumberFormatInfo)CultureInfo.InvariantCulture.NumberFormat.Clone();
+CultureInfo.DefaultThreadCurrentCulture = kultur;
+CultureInfo.DefaultThreadCurrentUICulture = kultur;
 
 // ---------- Veritabanı ----------
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

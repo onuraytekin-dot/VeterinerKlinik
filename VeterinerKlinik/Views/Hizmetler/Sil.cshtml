@@ -1,0 +1,33 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+    var randevuSayisi = (int)ViewBag.RandevuSayisi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3 text-danger">Hizmeti Sil</h1>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@Model.Ad</h2>
+                <p class="mb-0">@Model.SureDakika dk &middot; @Gosterim.Para(Model.Ucret)</p>
+            </div>
+        </div>
+
+        @if (randevuSayisi > 0)
+        {
+            <div class="alert alert-warning">
+                Bu hizmete ait <strong>@randevuSayisi randevu</strong> var. Geçmiş kayıtlar ve raporlar bozulmasın diye silinemez.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Geri Dön</a>
+        }
+        else
+        {
+            <p>Bu hizmeti silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+            <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>
