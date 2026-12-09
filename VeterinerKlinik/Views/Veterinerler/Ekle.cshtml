@@ -1,0 +1,15 @@
+@model VeterinerFormViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner";
+}
+
+<h1 class="h3 mb-3">Yeni Veteriner</h1>
+<form asp-action="Ekle" method="post">
+    <partial name="_Form" model="Model" />
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

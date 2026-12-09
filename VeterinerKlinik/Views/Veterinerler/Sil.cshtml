@@ -1,0 +1,33 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veterineri Sil";
+    var randevuSayisi = (int)ViewBag.RandevuSayisi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3 text-danger">Veterineri Sil</h1>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5 mb-0">@Model.AdSoyad</h2>
+                <p class="text-muted mb-0">@Model.Unvan</p>
+            </div>
+        </div>
+
+        @if (randevuSayisi > 0)
+        {
+            <div class="alert alert-warning">
+                Bu hekime ait <strong>@randevuSayisi randevu</strong> var. Geçmiş kayıtlar korunmalı olduğu için silinemez.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Geri Dön</a>
+        }
+        else
+        {
+            <p>Bu hekimi silmek istediğinize emin misiniz? Müsaitlik saatleri de silinecek, giriş hesabının Veteriner yetkisi kaldırılacak.</p>
+            <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

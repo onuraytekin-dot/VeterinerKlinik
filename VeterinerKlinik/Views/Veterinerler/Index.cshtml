@@ -1,0 +1,57 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimlerimiz";
+    var admin = User.IsInRole(Roller.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veteriner Hekimlerimiz</h1>
+    @if (admin)
+    {
+        <a asp-action="Ekle" class="btn btn-primary">+ Yeni Veteriner</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz tanımlı veteriner yok.</div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    @foreach (var v in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 card-title mb-0">@v.AdSoyad</h2>
+                    <p class="text-muted small">@v.Unvan</p>
+
+                    <div class="mb-2">
+                        @foreach (var u in v.Uzmanliklar.OrderBy(u => u.Ad))
+                        {
+                            <span class="badge bg-primary me-1">@u.Ad</span>
+                        }
+                    </div>
+                    <p class="small mb-1">
+                        <strong>Hizmetler:</strong>
+                        @(v.Hizmetler.Count == 0 ? "—" : string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad)))
+                    </p>
+                    <p class="small mb-0">
+                        <strong>Çalışma günleri:</strong>
+                        @(v.Musaitlikler.Count == 0 ? "Tanımlanmamış"
+                            : string.Join(", ", v.Musaitlikler.Select(m => m.Gun).Distinct()
+                                .OrderBy(Gosterim.GunSirasi).Select(Gosterim.GunAdi)))
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent text-end">
+                    <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    @if (admin)
+                    {
+                        <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
