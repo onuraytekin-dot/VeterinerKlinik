@@ -1,0 +1,20 @@
+@model EvcilHayvanFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-3">Yeni Evcil Hayvan</h1>
+        @* Dosya yükleme için enctype="multipart/form-data" şarttır *@
+        <form asp-action="Ekle" method="post" enctype="multipart/form-data">
+            <partial name="_Form" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

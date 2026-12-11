@@ -1,0 +1,21 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydını Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3 text-danger">Aşı Kaydını Sil</h1>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h5">@Model.AsiAdi <small class="text-muted">— @Model.EvcilHayvan?.Ad</small></h2>
+                <p class="mb-0">Yapıldığı: @Gosterim.Tarih(Model.YapildigiTarih) · Sonraki doz: @Gosterim.Tarih(Model.SonrakiDozTarihi)</p>
+            </div>
+        </div>
+        <p>Bu aşı kaydını silmek istediğinize emin misiniz?</p>
+        <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

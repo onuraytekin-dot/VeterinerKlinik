@@ -27,6 +27,23 @@ public static class Gosterim
         DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
     ];
 
+    /// <summary>Doğum tarihinden yaş metni: "2 yaş 3 ay" veya "5 aylık"</summary>
+    public static string Yas(DateOnly dogum)
+    {
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var ay = (bugun.Year - dogum.Year) * 12 + bugun.Month - dogum.Month;
+        if (bugun.Day < dogum.Day) ay--;
+        if (ay < 0) return "—";
+        if (ay < 12) return $"{ay} aylık";
+        return ay % 12 == 0 ? $"{ay / 12} yaş" : $"{ay / 12} yaş {ay % 12} ay";
+    }
+
+    /// <summary>4.2 -> "4,2 kg"</summary>
+    public static string Kilo(double kilo) => kilo.ToString("0.##", Tr) + " kg";
+
+    /// <summary>01.12.2026 biçiminde tarih</summary>
+    public static string Tarih(DateOnly? tarih) => tarih?.ToString("dd.MM.yyyy", Tr) ?? "—";
+
     /// <summary>Sıralama için: Pazartesi=0 ... Pazar=6</summary>
     public static int GunSirasi(DayOfWeek gun) => ((int)gun + 6) % 7;
 }

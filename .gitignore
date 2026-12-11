@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 *.db-shm
 *.db-wal
 
+
+# Kullanıcıların yüklediği fotoğraflar
+VeterinerKlinik/wwwroot/uploads/
+

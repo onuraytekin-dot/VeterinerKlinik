@@ -1,0 +1,103 @@
+@using VeterinerKlinik.Services
+@model AsiTakvimi
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+    var kim = IstekSahibi.From(User);
+    var duzenleyebilir = EvcilHayvanServisi.DuzenleyebilirMi(h, kim);
+    var asiDuzenleyebilir = EvcilHayvanServisi.AsiDuzenleyebilirMi(h, kim);
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            @if (h.FotografYolu is not null)
+            {
+                <img src="@h.FotografYolu" class="card-img-top object-fit-cover" style="height:240px" alt="@h.Ad fotoğrafı" />
+            }
+            <div class="card-body">
+                <h1 class="h3 mb-3">@h.Ad</h1>
+                <dl class="row small mb-0">
+                    <dt class="col-5">Tür</dt><dd class="col-7">@h.Tur</dd>
+                    <dt class="col-5">Irk</dt><dd class="col-7">@(h.Irk ?? "—")</dd>
+                    <dt class="col-5">Doğum Tarihi</dt><dd class="col-7">@Gosterim.Tarih(h.DogumTarihi) (@Gosterim.Yas(h.DogumTarihi))</dd>
+                    <dt class="col-5">Kilo</dt><dd class="col-7">@Gosterim.Kilo(h.Kilo)</dd>
+                    <dt class="col-5">Sahibi</dt><dd class="col-7">@h.Sahip?.AdSoyad</dd>
+                </dl>
+            </div>
+            @if (duzenleyebilir)
+            {
+                <div class="card-footer bg-transparent">
+                    <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </div>
+            }
+        </div>
+        <a asp-action="Index" class="btn btn-link px-0 mt-2">&larr; Listeye dön</a>
+    </div>
+
+    <div class="col-lg-8">
+        @if (Model.Geciken.Count > 0)
+        {
+            <div class="alert alert-danger">
+                <strong>Gecikmiş aşı:</strong>
+                @string.Join(", ", Model.Geciken.Select(a => $"{a.AsiAdi} ({Gosterim.Tarih(a.SonrakiDozTarihi)})"))
+            </div>
+        }
+        @if (Model.Yaklasan.Count > 0)
+        {
+            <div class="alert alert-warning">
+                <strong>Yaklaşan aşılar (60 gün):</strong>
+                @string.Join(", ", Model.Yaklasan.Select(a => $"{a.AsiAdi} ({Gosterim.Tarih(a.SonrakiDozTarihi)})"))
+            </div>
+        }
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Aşı Geçmişi</h2>
+            @if (asiDuzenleyebilir)
+            {
+                <a asp-controller="AsiKayitlari" asp-action="Ekle" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-primary">+ Aşı Kaydı Ekle</a>
+            }
+        </div>
+
+        @if (Model.Gecmis.Count == 0)
+        {
+            <p class="text-muted">Henüz aşı kaydı yok.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th>Durum</th><th>Not</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Gecmis)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@a.AsiAdi</td>
+                                <td>@Gosterim.Tarih(a.YapildigiTarih)</td>
+                                <td>@Gosterim.Tarih(a.SonrakiDozTarihi)</td>
+                                <td>
+                                    @if (Model.Geciken.Contains(a)) { <span class="badge bg-danger">Gecikti</span> }
+                                    else if (Model.Yaklasan.Contains(a)) { <span class="badge bg-warning text-dark">Yaklaşıyor</span> }
+                                    else if (a.SonrakiDozTarihi > bugun) { <span class="badge bg-success">Güncel</span> }
+                                    else { <span class="badge bg-secondary">Tamamlandı</span> }
+                                </td>
+                                <td class="small text-muted">@a.Not</td>
+                                <td class="text-end text-nowrap">
+                                    @if (asiDuzenleyebilir)
+                                    {
+                                        <a asp-controller="AsiKayitlari" asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                        <a asp-controller="AsiKayitlari" asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

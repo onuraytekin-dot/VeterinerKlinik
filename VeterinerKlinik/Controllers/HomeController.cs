@@ -11,6 +11,13 @@ public class HomeController : Controller
         return View();
     }
 
+    // GET: /Home/Durum/404  (UseStatusCodePagesWithReExecute buraya yönlendirir)
+    [Route("Home/Durum/{kod:int}")]
+    public IActionResult Durum(int kod)
+    {
+        ViewBag.Kod = kod;
+        return View();
+    }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

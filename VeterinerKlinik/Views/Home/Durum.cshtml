@@ -1,0 +1,17 @@
+@{
+    var kod = (int)ViewBag.Kod;
+    var mesaj = kod switch
+    {
+        404 => "Aradığınız sayfa veya kayıt bulunamadı.",
+        403 => "Bu işlem için yetkiniz yok.",
+        400 => "Geçersiz istek.",
+        _ => "Beklenmeyen bir hata oluştu."
+    };
+    ViewData["Title"] = $"Hata {kod}";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4 text-muted">@kod</h1>
+    <p class="lead">@mesaj</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Ana Sayfaya Dön</a>
+</div>

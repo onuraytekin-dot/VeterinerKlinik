@@ -1,0 +1,34 @@
+@model AsiKaydi
+@{
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+    string[] yaygin = ["Karma Aşı", "Kuduz", "İç Parazit", "Dış Parazit", "Lösemi (FeLV)", "Bronşin", "Corona", "Lyme"];
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="asi-onerileri" />
+    <datalist id="asi-onerileri">
+        @foreach (var a in yaygin) { <option value="@a"></option> }
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+</div>
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" type="date" max="@bugun" class="form-control" required />
+        <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+        <div class="form-text">Tekrar dozu yoksa boş bırakın.</div>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Not" class="form-label"></label>
+    <textarea asp-for="Not" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Not" class="text-danger small"></span>
+</div>

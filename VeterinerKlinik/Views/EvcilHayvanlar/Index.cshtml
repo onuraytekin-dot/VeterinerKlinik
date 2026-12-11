@@ -1,0 +1,61 @@
+@using VeterinerKlinik.Services
+@model List<EvcilHayvan>
+@{
+    var uyeMi = User.IsInRole(Roller.Uye) && !User.IsInRole(Roller.Admin);
+    ViewData["Title"] = uyeMi ? "Evcil Hayvanlarım" : "Evcil Hayvanlar";
+    var ekleyebilir = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (ekleyebilir)
+    {
+        <a asp-action="Ekle" class="btn btn-primary">+ Yeni Evcil Hayvan</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz kayıtlı evcil hayvan yok.</div>
+}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+    @foreach (var h in Model)
+    {
+        var takvim = EvcilHayvanServisi.AsiTakvimiHesapla(h);
+        var siradaki = takvim.Yaklasan.FirstOrDefault();
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                @if (h.FotografYolu is not null)
+                {
+                    <img src="@h.FotografYolu" class="card-img-top object-fit-cover" style="height:180px" alt="@h.Ad fotoğrafı" />
+                }
+                else
+                {
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center fs-1" style="height:180px">🐾</div>
+                }
+                <div class="card-body">
+                    <h2 class="h5 card-title mb-1">@h.Ad</h2>
+                    <p class="text-muted small mb-2">
+                        @h.Tur@(h.Irk is null ? "" : $" · {h.Irk}") · @Gosterim.Yas(h.DogumTarihi) · @Gosterim.Kilo(h.Kilo)
+                    </p>
+                    @if (!uyeMi)
+                    {
+                        <p class="small mb-2"><strong>Sahibi:</strong> @h.Sahip?.AdSoyad</p>
+                    }
+                    @if (takvim.Geciken.Count > 0)
+                    {
+                        <span class="badge bg-danger">@takvim.Geciken.Count gecikmiş aşı</span>
+                    }
+                    @if (siradaki is not null)
+                    {
+                        <span class="badge bg-warning text-dark">Sıradaki: @siradaki.AsiAdi – @Gosterim.Tarih(siradaki.SonrakiDozTarihi)</span>
+                    }
+                </div>
+                <div class="card-footer bg-transparent text-end">
+                    <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Detay ve Aşılar</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
