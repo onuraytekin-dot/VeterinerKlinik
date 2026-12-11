@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +49,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews();
 
+// ---------- Servis katmanı ----------
+// İş kuralları burada; MVC, REST API ve MCP aynı servisleri kullanır.
+builder.Services.AddScoped<EvcilHayvanServisi>();
+builder.Services.AddScoped<FotografServisi>();
+
 var app = builder.Build();
 
 // Uygulama açılırken bekleyen migration'lar uygulanır, roller ve admin hesabı oluşturulur
@@ -63,6 +69,9 @@ else
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// 404 gibi hata kodlarında boş sayfa yerine Türkçe hata sayfası göster
+app.UseStatusCodePagesWithReExecute("/Home/Durum/{0}");
 
 app.UseHttpsRedirection();
 app.UseRouting();
