@@ -1,0 +1,75 @@
+@using VeterinerKlinik.Services
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var kim = IstekSahibi.From(User);
+    var sahipVeyaAdmin = RandevuServisi.SahipVeyaAdminMi(Model, kim);
+    var (durumAdi, durumCss) = Gosterim.Durum(Model.Durum);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center bg-white">
+                <h1 class="h5 mb-0">Randevu #@Model.Id</h1>
+                <span class="badge fs-6 @durumCss">@durumAdi</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Tarih / Saat</dt>
+                    <dd class="col-sm-8">@Gosterim.TarihSaat(Model.BaslangicZamani) – @Model.BitisZamani.ToString("HH:mm")</dd>
+
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a>
+                        <span class="text-muted">(@Model.EvcilHayvan?.Tur)</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Sahibi</dt>
+                    <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
+
+                    <dt class="col-sm-4">Süre</dt>
+                    <dd class="col-sm-8">@Model.SureDakika dakika</dd>
+
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Gosterim.Para(Model.Ucret)</dd>
+
+                    <dt class="col-sm-4">Veteriner</dt>
+                    <dd class="col-sm-8">@Model.Veteriner?.AdSoyad</dd>
+
+                    <dt class="col-sm-4">Sahibin Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.SahipNotu) ? "—" : Model.SahipNotu)</dd>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                    {
+                        <dt class="col-sm-4">Muayene Notu</dt>
+                        <dd class="col-sm-8" style="white-space:pre-line">@Model.MuayeneNotu</dd>
+                    }
+
+                    <dt class="col-sm-4 text-muted small">Oluşturulma</dt>
+                    <dd class="col-sm-8 text-muted small">@Gosterim.TarihSaat(Model.OlusturulmaZamani)</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                @if (sahipVeyaAdmin && Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Değiştir</a>
+                }
+                @if (sahipVeyaAdmin && RandevuServisi.IptalEdilebilirMi(Model))
+                {
+                    <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-outline-warning">İptal Et</button>
+                    </form>
+                }
+                @if (kim.AdminMi)
+                {
+                    <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger ms-auto">Kaydı Sil</a>
+                }
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-link px-0 mt-2">&larr; Randevu listesine dön</a>
+    </div>
+</div>

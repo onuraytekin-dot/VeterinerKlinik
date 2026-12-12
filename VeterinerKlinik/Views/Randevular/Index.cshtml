@@ -1,0 +1,71 @@
+@model List<Randevu>
+@{
+    var seciliDurum = (RandevuDurumu?)ViewBag.Durum;
+    var veterinerMi = User.IsInRole(Roller.Veteriner);
+    var adminMi = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = veterinerMi || adminMi ? "Randevular" : "Randevularım";
+    var randevuAlabilir = User.IsInRole(Roller.Uye) || adminMi;
+    RandevuDurumu?[] sekmeler = [null, RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi, RandevuDurumu.Tamamlandi, RandevuDurumu.Reddedildi, RandevuDurumu.IptalEdildi];
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (randevuAlabilir)
+    {
+        <a asp-action="Ekle" class="btn btn-primary">+ Randevu Al</a>
+    }
+</div>
+
+<ul class="nav nav-pills mb-3 small">
+    @foreach (var d in sekmeler)
+    {
+        <li class="nav-item">
+            <a class="nav-link py-1 @(d == seciliDurum ? "active" : "")" asp-action="Index" asp-route-durum="@d">
+                @(d is null ? "Tümü" : Gosterim.Durum(d.Value).Ad)
+            </a>
+        </li>
+    }
+</ul>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Randevu bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    @if (adminMi || veterinerMi) { <th>Sahibi</th> }
+                    <th>Hizmet</th>
+                    @if (!veterinerMi) { <th>Veteriner</th> }
+                    <th class="text-end">Ücret</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    var (durumAdi, durumCss) = Gosterim.Durum(r.Durum);
+                    <tr>
+                        <td class="text-nowrap">
+                            @Gosterim.TarihSaat(r.BaslangicZamani)
+                            <div class="small text-muted">@r.SureDakika dk (bitiş @r.BitisZamani.ToString("HH:mm"))</div>
+                        </td>
+                        <td>@r.EvcilHayvan?.Ad</td>
+                        @if (adminMi || veterinerMi) { <td>@r.EvcilHayvan?.Sahip?.AdSoyad</td> }
+                        <td>@r.Hizmet?.Ad</td>
+                        @if (!veterinerMi) { <td>@r.Veteriner?.AdSoyad</td> }
+                        <td class="text-end text-nowrap">@Gosterim.Para(r.Ucret)</td>
+                        <td><span class="badge @durumCss">@durumAdi</span></td>
+                        <td class="text-end"><a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

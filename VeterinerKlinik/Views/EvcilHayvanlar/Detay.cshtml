@@ -29,6 +29,7 @@
             @if (duzenleyebilir)
             {
                 <div class="card-footer bg-transparent">
+                    <a asp-controller="Randevular" asp-action="Ekle" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-success">Randevu Al</a>
                     <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                     <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                 </div>

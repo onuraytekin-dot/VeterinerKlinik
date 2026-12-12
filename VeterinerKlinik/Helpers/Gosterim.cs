@@ -38,6 +38,20 @@ public static class Gosterim
         return ay % 12 == 0 ? $"{ay / 12} yaş" : $"{ay / 12} yaş {ay % 12} ay";
     }
 
+    /// <summary>Randevu durumunun Türkçe adı ve Bootstrap rozet rengi.</summary>
+    public static (string Ad, string Css) Durum(Models.RandevuDurumu d) => d switch
+    {
+        Models.RandevuDurumu.Bekliyor => ("Bekliyor", "bg-warning text-dark"),
+        Models.RandevuDurumu.Onaylandi => ("Onaylandı", "bg-success"),
+        Models.RandevuDurumu.Reddedildi => ("Reddedildi", "bg-danger"),
+        Models.RandevuDurumu.Tamamlandi => ("Tamamlandı", "bg-primary"),
+        Models.RandevuDurumu.IptalEdildi => ("İptal Edildi", "bg-secondary"),
+        _ => (d.ToString(), "bg-light text-dark")
+    };
+
+    /// <summary>12.12.2026 Cumartesi 14:30</summary>
+    public static string TarihSaat(DateTime t) => t.ToString("dd.MM.yyyy dddd HH:mm", Tr);
+
     /// <summary>4.2 -> "4,2 kg"</summary>
     public static string Kilo(double kilo) => kilo.ToString("0.##", Tr) + " kg";
 

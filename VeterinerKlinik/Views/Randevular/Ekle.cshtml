@@ -1,0 +1,74 @@
+@model RandevuFormViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<h1 class="h3 mb-3">Randevu Al</h1>
+
+<form asp-action="Ekle" method="post" id="randevu-formu"
+      data-uygun-url="@Url.Action("UygunSaatler")" data-veteriner-url="@Url.Action("HizmetVeterinerleri")">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="EvcilHayvanId" class="form-label"></label>
+                <select asp-for="EvcilHayvanId" asp-items="Model.HayvanSecenekleri" class="form-select">
+                    <option value="">-- Evcil hayvan seçiniz --</option>
+                </select>
+                <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HizmetId" class="form-label"></label>
+                <select asp-for="HizmetId" asp-items="Model.HizmetSecenekleri" class="form-select">
+                    <option value="">-- Hizmet seçiniz --</option>
+                </select>
+                <span asp-validation-for="HizmetId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tarih" class="form-label"></label>
+                <input asp-for="Tarih" type="date" min="@bugun" class="form-control" />
+                <span asp-validation-for="Tarih" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-sm-7 mb-3">
+                    <label asp-for="VeterinerId" class="form-label"></label>
+                    <select asp-for="VeterinerId" asp-items="Model.VeterinerSecenekleri" class="form-select">
+                        <option value="">-- Veteriner seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-5 mb-3">
+                    <label asp-for="Saat" class="form-label"></label>
+                    <input asp-for="Saat" type="time" step="900" class="form-control" />
+                    <span asp-validation-for="Saat" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SahipNotu" class="form-label"></label>
+                <textarea asp-for="SahipNotu" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="SahipNotu" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Randevu Talebi Oluştur</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            <p class="text-muted small mt-2 mb-0">Randevunuz "Bekliyor" durumunda oluşturulur; veteriner veya yönetici onayladığında kesinleşir.</p>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card bg-light border-0">
+                <div class="card-body">
+                    <h2 class="h6">Uygun Saatler</h2>
+                    <p class="text-muted small">Bir saate tıklayarak hekim ve saati otomatik seçebilirsiniz.</p>
+                    <div id="uygun-saatler"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}
