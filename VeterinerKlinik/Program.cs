@@ -53,6 +53,7 @@ builder.Services.AddControllersWithViews();
 // İş kuralları burada; MVC, REST API ve MCP aynı servisleri kullanır.
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<FotografServisi>();
+builder.Services.AddScoped<RandevuServisi>();
 
 var app = builder.Build();
 
