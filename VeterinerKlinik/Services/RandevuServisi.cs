@@ -7,6 +7,14 @@ namespace VeterinerKlinik.Services;
 /// <summary>Bir hekimin belirli bir gündeki boş başlangıç saatleri.</summary>
 public record HekimUygunlugu(int VeterinerId, string AdSoyad, List<TimeOnly> Saatler);
 
+/// <summary>Veteriner (ve Admin) paneli için gruplanmış randevular.</summary>
+public record VeterinerPaneli(
+    List<Randevu> Bugun,
+    List<Randevu> OnayBekleyen,
+    List<Randevu> Yaklasan,
+    List<Randevu> NotBekleyen,
+    List<Randevu> SonTamamlanan);
+
 /// <summary>Randevu oluşturma/güncelleme sonucu: başarılıysa Randevu dolu, değilse Hata nedeni yazar.</summary>
 public record RandevuSonucu(Randevu? Randevu, string? Hata)
 {
@@ -281,6 +289,96 @@ public class RandevuServisi(ApplicationDbContext db)
         randevu.Durum = RandevuDurumu.IptalEdildi;
         await db.SaveChangesAsync();
         return RandevuSonucu.Basari(randevu);
+    }
+
+    // ======================= Onay / red / tamamlama =======================
+
+    /// <summary>
+    /// Randevu hakkında karar verebilir mi? Admin her randevu için, Veteriner yalnızca KENDİ randevuları için.
+    /// (Üye kendi randevusunu onaylayamaz.)
+    /// </summary>
+    public async Task<bool> KararVerebilirMiAsync(Randevu r, IstekSahibi kim) =>
+        kim.AdminMi || (kim.VeterinerMi && await VeterinerIdAsync(kim) == r.VeterinerId);
+
+    /// <summary>Bekleyen randevuyu onaylar. Saati geçmiş randevu onaylanamaz.</summary>
+    public async Task<RandevuSonucu> OnaylaAsync(int id, IstekSahibi kim)
+    {
+        var randevu = await GetirAsync(id, kim);
+        if (randevu is null || !await KararVerebilirMiAsync(randevu, kim))
+            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return RandevuSonucu.Hatali("Yalnızca \"Bekliyor\" durumundaki randevular onaylanabilir.");
+        if (randevu.BaslangicZamani <= DateTime.Now)
+            return RandevuSonucu.Hatali("Saati geçmiş bir randevu onaylanamaz; reddedebilirsiniz.");
+
+        randevu.Durum = RandevuDurumu.Onaylandi;
+        randevu.RedNedeni = null;
+        await db.SaveChangesAsync();
+        return RandevuSonucu.Basari(randevu);
+    }
+
+    /// <summary>Bekleyen randevuyu reddeder. Red nedeni hayvan sahibine gösterilir.</summary>
+    public async Task<RandevuSonucu> ReddetAsync(int id, IstekSahibi kim, string? neden)
+    {
+        var randevu = await GetirAsync(id, kim);
+        if (randevu is null || !await KararVerebilirMiAsync(randevu, kim))
+            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return RandevuSonucu.Hatali("Yalnızca \"Bekliyor\" durumundaki randevular reddedilebilir.");
+
+        randevu.Durum = RandevuDurumu.Reddedildi;
+        randevu.RedNedeni = string.IsNullOrWhiteSpace(neden) ? null : neden.Trim();
+        await db.SaveChangesAsync();
+        return RandevuSonucu.Basari(randevu);
+    }
+
+    /// <summary>
+    /// Onaylı randevuyu muayene notuyla tamamlar. Randevu saati gelmeden tamamlanamaz.
+    /// Tamamlanmış randevunun notu sonradan güncellenebilir.
+    /// </summary>
+    public async Task<RandevuSonucu> TamamlaAsync(int id, IstekSahibi kim, string? muayeneNotu)
+    {
+        var randevu = await GetirAsync(id, kim);
+        if (randevu is null || !await KararVerebilirMiAsync(randevu, kim))
+            return RandevuSonucu.Hatali("Randevu bulunamadı.");
+        if (string.IsNullOrWhiteSpace(muayeneNotu))
+            return RandevuSonucu.Hatali("Muayene notu boş olamaz.");
+        if (muayeneNotu.Length > 2000)
+            return RandevuSonucu.Hatali("Muayene notu en fazla 2000 karakter olabilir.");
+
+        if (randevu.Durum == RandevuDurumu.Onaylandi)
+        {
+            if (randevu.BaslangicZamani > DateTime.Now)
+                return RandevuSonucu.Hatali("Randevu saati gelmeden muayene tamamlanamaz.");
+            randevu.Durum = RandevuDurumu.Tamamlandi;
+        }
+        else if (randevu.Durum != RandevuDurumu.Tamamlandi)
+        {
+            return RandevuSonucu.Hatali("Yalnızca onaylanmış veya tamamlanmış randevulara muayene notu girilebilir.");
+        }
+
+        randevu.MuayeneNotu = muayeneNotu.Trim();
+        await db.SaveChangesAsync();
+        return RandevuSonucu.Basari(randevu);
+    }
+
+    /// <summary>Veteriner paneli için: bugünkü, bekleyen, yaklaşan ve not bekleyen randevular.</summary>
+    public async Task<VeterinerPaneli> PanelAsync(IstekSahibi kim)
+    {
+        var tumu = await ListeleAsync(kim);
+        var simdi = DateTime.Now;
+        var bugun = DateTime.Today;
+        return new VeterinerPaneli(
+            Bugun: tumu.Where(r => r.BaslangicZamani.Date == bugun && r.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+                       .OrderBy(r => r.BaslangicZamani).ToList(),
+            OnayBekleyen: tumu.Where(r => r.Durum == RandevuDurumu.Bekliyor && r.BaslangicZamani > simdi)
+                              .OrderBy(r => r.BaslangicZamani).ToList(),
+            Yaklasan: tumu.Where(r => r.Durum == RandevuDurumu.Onaylandi && r.BaslangicZamani.Date > bugun)
+                          .OrderBy(r => r.BaslangicZamani).Take(10).ToList(),
+            NotBekleyen: tumu.Where(r => r.Durum == RandevuDurumu.Onaylandi && r.BaslangicZamani <= simdi)
+                             .OrderBy(r => r.BaslangicZamani).ToList(),
+            SonTamamlanan: tumu.Where(r => r.Durum == RandevuDurumu.Tamamlandi)
+                               .OrderByDescending(r => r.BaslangicZamani).Take(5).ToList());
     }
 
     /// <summary>Randevu kaydını tamamen siler. Yalnızca Admin.</summary>

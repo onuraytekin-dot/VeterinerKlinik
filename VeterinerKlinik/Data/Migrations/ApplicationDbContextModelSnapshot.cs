@@ -107,11 +107,9 @@ namespace VeterinerKlinik.Data.Migrations
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderKey")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProviderDisplayName")
@@ -149,11 +147,9 @@ namespace VeterinerKlinik.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LoginProvider")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Value")
@@ -492,6 +488,10 @@ namespace VeterinerKlinik.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("OlusturulmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RedNedeni")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SahipNotu")

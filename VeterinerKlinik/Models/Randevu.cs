@@ -52,6 +52,11 @@ public class Randevu
     [Display(Name = "Muayene Notu")]
     public string? MuayeneNotu { get; set; }
 
+    // Veteriner/Admin randevuyu reddederken yazdığı açıklama (sahibe gösterilir)
+    [StringLength(500)]
+    [Display(Name = "Red Nedeni")]
+    public string? RedNedeni { get; set; }
+
     [Display(Name = "Oluşturulma")]
     public DateTime OlusturulmaZamani { get; set; } = DateTime.Now;
 
