@@ -5,6 +5,8 @@
     var kim = IstekSahibi.From(User);
     var sahipVeyaAdmin = RandevuServisi.SahipVeyaAdminMi(Model, kim);
     var (durumAdi, durumCss) = Gosterim.Durum(Model.Durum);
+    var kararVerebilir = (bool)ViewBag.KararVerebilir;
+    var saatiGeldi = Model.BaslangicZamani <= DateTime.Now;
 }
 
 <div class="row justify-content-center">
@@ -43,7 +45,13 @@
                     <dt class="col-sm-4">Sahibin Notu</dt>
                     <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.SahipNotu) ? "—" : Model.SahipNotu)</dd>
 
-                    @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                    @if (!string.IsNullOrWhiteSpace(Model.RedNedeni))
+                    {
+                        <dt class="col-sm-4 text-danger">Red Nedeni</dt>
+                        <dd class="col-sm-8 text-danger">@Model.RedNedeni</dd>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu) && !kararVerebilir)
                     {
                         <dt class="col-sm-4">Muayene Notu</dt>
                         <dd class="col-sm-8" style="white-space:pre-line">@Model.MuayeneNotu</dd>
@@ -70,6 +78,52 @@
                 }
             </div>
         </div>
+        @* ---------- Veteriner / Admin işlemleri ---------- *@
+        @if (kararVerebilir && Model.Durum == RandevuDurumu.Bekliyor)
+        {
+            <div class="card border-warning mt-3">
+                <div class="card-body">
+                    <h2 class="h6">Onay Bekliyor</h2>
+                    <div class="d-flex flex-wrap gap-2 align-items-start">
+                        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-success" @(saatiGeldi ? "disabled" : "")>Onayla</button>
+                        </form>
+                        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="d-flex flex-grow-1 gap-2">
+                            <input type="text" name="redNedeni" maxlength="500" class="form-control" placeholder="Red nedeni (isteğe bağlı, sahibe gösterilir)" />
+                            <button type="submit" class="btn btn-outline-danger text-nowrap">Reddet</button>
+                        </form>
+                    </div>
+                    @if (saatiGeldi)
+                    {
+                        <p class="small text-muted mt-2 mb-0">Randevu saati geçtiği için yalnızca reddedilebilir.</p>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (kararVerebilir && Model.Durum is RandevuDurumu.Onaylandi or RandevuDurumu.Tamamlandi)
+        {
+            <div class="card border-primary mt-3">
+                <div class="card-body">
+                    <h2 class="h6">Muayene Notu</h2>
+                    @if (Model.Durum == RandevuDurumu.Onaylandi && !saatiGeldi)
+                    {
+                        <p class="text-muted small mb-0">Randevu saati geldiğinde muayene notu girip randevuyu tamamlayabilirsiniz.</p>
+                    }
+                    else
+                    {
+                        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+                            <textarea name="muayeneNotu" class="form-control mb-2" rows="5" maxlength="2000" required
+                                      placeholder="Bulgular, tanı, uygulanan tedavi, öneriler...">@Model.MuayeneNotu</textarea>
+                            <button type="submit" class="btn btn-primary">
+                                @(Model.Durum == RandevuDurumu.Onaylandi ? "Notu Kaydet ve Randevuyu Tamamla" : "Notu Güncelle")
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+
         <a asp-action="Index" class="btn btn-link px-0 mt-2">&larr; Randevu listesine dön</a>
     </div>
 </div>

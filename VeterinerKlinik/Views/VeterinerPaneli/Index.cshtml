@@ -1,0 +1,131 @@
+@using VeterinerKlinik.Services
+@model VeterinerPaneli
+@{
+    var adminMi = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = adminMi ? "Randevu Paneli" : "Veteriner Paneli";
+}
+
+<h1 class="h3 mb-1">@ViewData["Title"]</h1>
+<p class="text-muted">@Gosterim.Tarih(DateOnly.FromDateTime(DateTime.Today)) @Gosterim.GunAdi(DateTime.Today.DayOfWeek) @(adminMi ? "· tüm hekimler" : "")</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-0 bg-light"><div class="card-body py-3">
+            <div class="fs-3 fw-bold">@Model.Bugun.Count</div><div class="small text-muted">Bugünkü randevu</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-0 bg-warning-subtle"><div class="card-body py-3">
+            <div class="fs-3 fw-bold">@Model.OnayBekleyen.Count</div><div class="small text-muted">Onay bekleyen</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-0 bg-info-subtle"><div class="card-body py-3">
+            <div class="fs-3 fw-bold">@Model.NotBekleyen.Count</div><div class="small text-muted">Muayene notu bekleyen</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card text-center border-0 bg-success-subtle"><div class="card-body py-3">
+            <div class="fs-3 fw-bold">@Model.Yaklasan.Count</div><div class="small text-muted">Yaklaşan onaylı</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        @* -------- Onay bekleyenler: buradan doğrudan onaylanıp reddedilebilir -------- *@
+        <h2 class="h5">Onay Bekleyen Randevular</h2>
+        @if (Model.OnayBekleyen.Count == 0)
+        {
+            <p class="text-muted">Onay bekleyen randevu yok. 🎉</p>
+        }
+        @foreach (var r in Model.OnayBekleyen)
+        {
+            <div class="card mb-2 border-warning">
+                <div class="card-body py-2">
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <div>
+                            <strong>@Gosterim.TarihSaat(r.BaslangicZamani)</strong> – @r.BitisZamani.ToString("HH:mm")
+                            <div class="small">
+                                @r.EvcilHayvan?.Ad (@r.EvcilHayvan?.Tur) · @r.Hizmet?.Ad
+                                @if (adminMi) { <span>· @r.Veteriner?.AdSoyad</span> }
+                                · Sahibi: @r.EvcilHayvan?.Sahip?.AdSoyad
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(r.SahipNotu))
+                            {
+                                <div class="small text-muted fst-italic">"@r.SahipNotu"</div>
+                            }
+                        </div>
+                        <a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id" class="small">Detay</a>
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <form asp-controller="Randevular" asp-action="Onayla" asp-route-id="@r.Id" asp-route-donus="panel" method="post">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-controller="Randevular" asp-action="Reddet" asp-route-id="@r.Id" asp-route-donus="panel" method="post" class="d-flex gap-2 flex-grow-1">
+                            <input type="text" name="redNedeni" maxlength="500" class="form-control form-control-sm" placeholder="Red nedeni (isteğe bağlı)" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.NotBekleyen.Count > 0)
+        {
+            <h2 class="h5 mt-4">Muayene Notu Bekleyenler</h2>
+            <div class="list-group mb-3">
+                @foreach (var r in Model.NotBekleyen)
+                {
+                    <a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id" class="list-group-item list-group-item-action list-group-item-info">
+                        @Gosterim.TarihSaat(r.BaslangicZamani) · <strong>@r.EvcilHayvan?.Ad</strong> · @r.Hizmet?.Ad
+                        <span class="float-end small">Not gir &rarr;</span>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="h5">Bugün</h2>
+        @if (Model.Bugun.Count == 0)
+        {
+            <p class="text-muted">Bugün için onaylı randevu yok.</p>
+        }
+        <div class="list-group mb-4">
+            @foreach (var r in Model.Bugun)
+            {
+                var (durumAdi, durumCss) = Gosterim.Durum(r.Durum);
+                <a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id" class="list-group-item list-group-item-action">
+                    <span class="fw-semibold">@r.BaslangicZamani.ToString("HH:mm")</span> @r.EvcilHayvan?.Ad · @r.Hizmet?.Ad
+                    <span class="badge @durumCss float-end">@durumAdi</span>
+                </a>
+            }
+        </div>
+
+        <h2 class="h5">Yaklaşan Onaylı Randevular</h2>
+        @if (Model.Yaklasan.Count == 0)
+        {
+            <p class="text-muted">Yaklaşan onaylı randevu yok.</p>
+        }
+        <div class="list-group mb-4">
+            @foreach (var r in Model.Yaklasan)
+            {
+                <a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id" class="list-group-item list-group-item-action small">
+                    @Gosterim.TarihSaat(r.BaslangicZamani) · @r.EvcilHayvan?.Ad · @r.Hizmet?.Ad
+                    @if (adminMi) { <span class="text-muted">· @r.Veteriner?.AdSoyad</span> }
+                </a>
+            }
+        </div>
+
+        <h2 class="h5">Son Tamamlananlar</h2>
+        <div class="list-group">
+            @foreach (var r in Model.SonTamamlanan)
+            {
+                <a asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id" class="list-group-item list-group-item-action small">
+                    @r.BaslangicZamani.ToString("dd.MM.yyyy") · @r.EvcilHayvan?.Ad · @r.Hizmet?.Ad
+                </a>
+            }
+        </div>
+    </div>
+</div>

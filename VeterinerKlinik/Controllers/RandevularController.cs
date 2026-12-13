@@ -33,8 +33,49 @@ public class RandevularController(
     public async Task<IActionResult> Detay(int id)
     {
         var randevu = await randevuServisi.GetirAsync(id, Kim);
-        return randevu is null ? NotFound() : View(randevu);
+        if (randevu is null) return NotFound();
+        ViewBag.KararVerebilir = await randevuServisi.KararVerebilirMiAsync(randevu, Kim);
+        return View(randevu);
     }
+
+    // ---------------- Onay / red / tamamlama (Admin veya ilgili veteriner) ----------------
+
+    // POST: /Randevular/Onayla/5
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roller.Veteriner},{Roller.Admin}")]
+    public async Task<IActionResult> Onayla(int id, string? donus)
+    {
+        var sonuc = await randevuServisi.OnaylaAsync(id, Kim);
+        if (sonuc.Basarili) TempData["Basari"] = $"Randevu #{id} onaylandı.";
+        else TempData["Hata"] = sonuc.Hata;
+        return Geri(donus, id);
+    }
+
+    // POST: /Randevular/Reddet/5
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roller.Veteriner},{Roller.Admin}")]
+    public async Task<IActionResult> Reddet(int id, string? redNedeni, string? donus)
+    {
+        var sonuc = await randevuServisi.ReddetAsync(id, Kim, redNedeni);
+        if (sonuc.Basarili) TempData["Basari"] = $"Randevu #{id} reddedildi.";
+        else TempData["Hata"] = sonuc.Hata;
+        return Geri(donus, id);
+    }
+
+    // POST: /Randevular/Tamamla/5
+    [HttpPost, ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roller.Veteriner},{Roller.Admin}")]
+    public async Task<IActionResult> Tamamla(int id, string? muayeneNotu)
+    {
+        var sonuc = await randevuServisi.TamamlaAsync(id, Kim, muayeneNotu);
+        if (sonuc.Basarili) TempData["Basari"] = "Muayene notu kaydedildi, randevu tamamlandı.";
+        else TempData["Hata"] = sonuc.Hata;
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    /// <summary>İşlem panelden yapıldıysa panele, değilse randevu detayına döner.</summary>
+    private IActionResult Geri(string? donus, int id) =>
+        donus == "panel" ? RedirectToAction("Index", "VeterinerPaneli") : RedirectToAction(nameof(Detay), new { id });
 
     // GET: /Randevular/Ekle?hayvanId=1
     [Authorize(Roles = $"{Roller.Uye},{Roller.Admin}")]
