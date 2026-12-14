@@ -1,0 +1,63 @@
+# Veteriner Kliniği REST API örnek istekleri
+# Visual Studio / VS Code (REST Client) ile her isteğin üstündeki "Send Request" ile çalıştırılabilir.
+#
+# Giriş gerektiren uçlar çerez (cookie) ile çalışır: önce tarayıcıdan veya aşağıdaki
+# "Giriş" isteğiyle oturum açın. Giriş yapılmamışsa 401, rol yetmiyorsa 403 döner.
+
+@host = http://localhost:5199
+
+### ---------------- Herkese açık ----------------
+
+### Tüm hizmetler (filtre: arama, enFazlaUcret, enFazlaSure)
+GET {{host}}/api/hizmetler?enFazlaUcret=1000
+
+### Tek hizmet (yoksa 404)
+GET {{host}}/api/hizmetler/1
+
+### Tüm veterinerler (filtre: hizmetId, uzmanlik, gun)
+GET {{host}}/api/veterinerler?hizmetId=1&gun=Cumartesi
+
+### Belirli tarih ve hizmet için uygun veterinerler ve boş saatleri
+GET {{host}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-12-16
+
+### Hatalı istek örneği: geçmiş tarih (400)
+GET {{host}}/api/veterinerler/uygun?hizmetId=1&tarih=2026-01-01
+
+
+### ---------------- Giriş gerektirenler ----------------
+
+### Hayvanlarım (üye yalnızca kendi hayvanlarını görür)
+GET {{host}}/api/evcilhayvanlar
+
+### Bir hayvanın aşı geçmişi, yaklaşan ve geciken aşıları
+GET {{host}}/api/evcilhayvanlar/2/asilar?yaklasanGun=90
+
+### Randevularım (filtre: durum, baslangic, bitis, veterinerId, evcilHayvanId)
+GET {{host}}/api/randevular?durum=Tamamlandi&baslangic=2026-11-01&bitis=2026-12-31
+
+### Randevu oluştur (201 Created + Location; saat uygun değilse 400 ve nedeni)
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 2,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2026-12-16T14:00",
+  "sahipNotu": "API üzerinden alındı"
+}
+
+### Randevu iptal
+POST {{host}}/api/randevular/14/iptal
+
+### Randevu onayla (Admin veya randevunun veterineri)
+POST {{host}}/api/randevular/14/onayla
+
+### Randevu reddet (Admin veya randevunun veterineri)
+POST {{host}}/api/randevular/14/reddet
+Content-Type: application/json
+
+{ "neden": "Hekim o gün izinli." }
+
+### Hizmet bazında randevu sayısı ve gelir raporu (yalnızca Admin)
+GET {{host}}/api/raporlar/hizmetler?baslangic=2026-11-01&bitis=2026-11-30

@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
@@ -45,15 +47,58 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Hesap/Giris";
     options.LogoutPath = "/Hesap/Cikis";
     options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+
+    // REST API isteklerinde HTML sayfasına yönlendirme yerine 401 / 403 kodu döndür
+    options.Events.OnRedirectToLogin = ctx => ApiIstegiMi(ctx.Request)
+        ? Durum(ctx.Response, StatusCodes.Status401Unauthorized, "Bu işlem için giriş yapmalısınız.")
+        : Yonlendir(ctx);
+    options.Events.OnRedirectToAccessDenied = ctx => ApiIstegiMi(ctx.Request)
+        ? Durum(ctx.Response, StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.")
+        : Yonlendir(ctx);
+
+    static Task Yonlendir(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> ctx)
+    {
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    }
+    static Task Durum(HttpResponse response, int kod, string mesaj)
+    {
+        response.StatusCode = kod;
+        return response.WriteAsJsonAsync(new VeterinerKlinik.Models.Dtos.HataDto(mesaj));
+    }
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o =>
+    {
+        // Model bağlama (tür dönüşümü) hata mesajları Türkçe olsun. Örn. ?durum=abc veya "kilo": "x"
+        var m = o.ModelBindingMessageProvider;
+        m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
+        m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
+        m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçerli değil.");
+        m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
+        m.SetValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
+        m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı sayı olmalıdır.");
+        m.SetNonPropertyValueMustBeANumberAccessor(() => "Bu alan sayı olmalıdır.");
+        m.SetValueMustNotBeNullAccessor(deger => $"'{deger}' değeri boş olamaz.");
+        m.SetMissingBindRequiredValueAccessor(alan => $"{alan} değeri eksik.");
+        m.SetMissingKeyOrValueAccessor(() => "Değer eksik.");
+        m.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi (JSON) boş olamaz.");
+    })
+    .AddJsonOptions(o =>
+    {
+        // Randevu durumu JSON'da sayı (0, 1...) yerine ad ("Bekliyor", "Onaylandi") olarak yazılsın
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Türkçe karakterler ve tırnaklar ç, " gibi kaçış dizilerine çevrilmeden okunaklı yazılsın.
+        // (JSON yalnızca API yanıtı olarak gönderiliyor, HTML içine gömülmüyor; bu yüzden güvenli.)
+        o.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+    });
 
 // ---------- Servis katmanı ----------
 // İş kuralları burada; MVC, REST API ve MCP aynı servisleri kullanır.
 builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<FotografServisi>();
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<KlinikServisi>();
 
 var app = builder.Build();
 
@@ -71,8 +116,10 @@ else
     app.UseHsts();
 }
 
-// 404 gibi hata kodlarında boş sayfa yerine Türkçe hata sayfası göster
-app.UseStatusCodePagesWithReExecute("/Home/Durum/{0}");
+// 404 gibi hata kodlarında boş sayfa yerine Türkçe hata sayfası göster.
+// REST API istekleri hariç: onlar JSON hata mesajı döndürür, HTML sayfası değil.
+app.UseWhen(ctx => !ApiIstegiMi(ctx.Request),
+    sayfa => sayfa.UseStatusCodePagesWithReExecute("/Home/Durum/{0}"));
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -88,3 +135,6 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+/// <summary>Adres /api ile başlıyorsa REST API isteğidir.</summary>
+static bool ApiIstegiMi(HttpRequest request) => request.Path.StartsWithSegments("/api");
