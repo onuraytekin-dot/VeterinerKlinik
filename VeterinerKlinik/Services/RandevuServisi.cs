@@ -7,6 +7,14 @@ namespace VeterinerKlinik.Services;
 /// <summary>Bir hekimin belirli bir gündeki boş başlangıç saatleri.</summary>
 public record HekimUygunlugu(int VeterinerId, string AdSoyad, List<TimeOnly> Saatler);
 
+/// <summary>Randevu listesi filtreleri. Boş bırakılan filtre uygulanmaz.</summary>
+public record RandevuFiltresi(
+    RandevuDurumu? Durum = null,
+    DateOnly? Baslangic = null,
+    DateOnly? Bitis = null,
+    int? VeterinerId = null,
+    int? EvcilHayvanId = null);
+
 /// <summary>Veteriner (ve Admin) paneli için gruplanmış randevular.</summary>
 public record VeterinerPaneli(
     List<Randevu> Bugun,
@@ -69,7 +77,14 @@ public class RandevuServisi(ApplicationDbContext db)
         return sorgu.Where(r => r.EvcilHayvan!.SahipId == kim.KullaniciId);
     }
 
-    public async Task<List<Randevu>> ListeleAsync(IstekSahibi kim, RandevuDurumu? durum = null)
+    public Task<List<Randevu>> ListeleAsync(IstekSahibi kim, RandevuDurumu? durum = null) =>
+        ListeleAsync(kim, new RandevuFiltresi(Durum: durum));
+
+    /// <summary>
+    /// Kullanıcının görebileceği randevuları filtreleyerek listeler (MVC listesi ve REST API ortak kullanır).
+    /// Filtreler LINQ ile sorguya eklenir; SQL'e çevrilip veritabanında çalışır.
+    /// </summary>
+    public async Task<List<Randevu>> ListeleAsync(IstekSahibi kim, RandevuFiltresi filtre)
     {
         var sorgu = (await GorunurRandevularAsync(kim))
             .Include(r => r.EvcilHayvan).ThenInclude(h => h!.Sahip)
@@ -77,7 +92,23 @@ public class RandevuServisi(ApplicationDbContext db)
             .Include(r => r.Hizmet)
             .AsQueryable();
 
-        if (durum is not null) sorgu = sorgu.Where(r => r.Durum == durum);
+        if (filtre.Durum is not null)
+            sorgu = sorgu.Where(r => r.Durum == filtre.Durum);
+        if (filtre.Baslangic is not null)
+        {
+            var bas = filtre.Baslangic.Value.ToDateTime(TimeOnly.MinValue);
+            sorgu = sorgu.Where(r => r.BaslangicZamani >= bas);
+        }
+        if (filtre.Bitis is not null)
+        {
+            var bit = filtre.Bitis.Value.AddDays(1).ToDateTime(TimeOnly.MinValue); // bitiş günü dahil
+            sorgu = sorgu.Where(r => r.BaslangicZamani < bit);
+        }
+        if (filtre.VeterinerId is not null)
+            sorgu = sorgu.Where(r => r.VeterinerId == filtre.VeterinerId);
+        if (filtre.EvcilHayvanId is not null)
+            sorgu = sorgu.Where(r => r.EvcilHayvanId == filtre.EvcilHayvanId);
+
         return await sorgu.OrderByDescending(r => r.BaslangicZamani).ToListAsync();
     }
 
