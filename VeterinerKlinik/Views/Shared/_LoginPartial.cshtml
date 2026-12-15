@@ -10,10 +10,10 @@
             : User.IsInRole(Roller.Veteriner) ? "Veteriner"
             : "Üye";
     <li class="nav-item">
-        <span class="nav-link text-dark">
+        <a class="nav-link text-dark" asp-controller="ErisimAnahtarlari" asp-action="Index" title="Erişim anahtarlarım (MCP / API)">
             @(kullanici?.AdSoyad ?? User.Identity.Name)
             <span class="badge bg-secondary ms-1">@rol</span>
-        </span>
+        </a>
     </li>
     <li class="nav-item">
         <form class="form-inline" asp-controller="Hesap" asp-action="Cikis" method="post">

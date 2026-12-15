@@ -1,0 +1,100 @@
+@model List<ErisimAnahtari>
+@{
+    ViewData["Title"] = "Erişim Anahtarlarım";
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    var mcpAdresi = (string)ViewBag.McpAdresi;
+}
+
+<h1 class="h3">Erişim Anahtarlarım</h1>
+<p class="text-muted">
+    Yapay zekâ asistanınızı (Claude Desktop, MCP Inspector vb.) kliniğe bağlamak için kişisel erişim anahtarı oluşturun.
+    Asistan bu anahtarla <strong>yalnızca sizin</strong> hayvanlarınızı ve randevularınızı görebilir, sizin adınıza randevu alabilir.
+    Anahtarınızı kimseyle paylaşmayın; gerekmediğinde silin.
+</p>
+
+@if (yeniAnahtar is not null)
+{
+    <div class="alert alert-success">
+        <h2 class="h6">Yeni anahtarınız oluşturuldu</h2>
+        <p class="mb-2">Bu anahtarı şimdi kopyalayın. <strong>Güvenlik nedeniyle bir daha gösterilmeyecek</strong> (veritabanında yalnızca özeti saklanır).</p>
+        <div class="input-group">
+            <input id="yeni-anahtar" type="text" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+            <button class="btn btn-outline-secondary" type="button" id="kopyala">Kopyala</button>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6">Yeni Anahtar Oluştur</h2>
+                <form asp-action="Olustur" method="post" class="d-flex gap-2">
+                    <input type="text" name="ad" class="form-control" maxlength="50" required placeholder="Örn. Claude Desktop" />
+                    <button type="submit" class="btn btn-primary text-nowrap">Oluştur</button>
+                </form>
+            </div>
+        </div>
+
+        <h2 class="h6">Anahtarlarım</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted">Henüz anahtarınız yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Ad</th><th>Anahtar</th><th>Oluşturulma</th><th>Son Kullanım</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.Ad</td>
+                        <td class="font-monospace small">@a.Onek…</td>
+                        <td class="small">@a.OlusturulmaZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="small">@(a.SonKullanimZamani?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        <td>
+                            <form asp-action="Sil" asp-route-id="@a.Id" method="post" onsubmit="return confirm('Anahtar silinsin mi? Bu anahtarı kullanan istemciler bağlantısını kaybeder.');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card bg-light border-0">
+            <div class="card-body small">
+                <h2 class="h6">Nasıl bağlanırım?</h2>
+                <p class="mb-1">MCP sunucu adresi (Streamable HTTP):</p>
+                <pre class="bg-white p-2 border rounded"><code>@mcpAdresi</code></pre>
+                <p class="mb-1">İstek başlığı:</p>
+                <pre class="bg-white p-2 border rounded"><code>Authorization: Bearer vk_...</code></pre>
+                <p class="mb-1">MCP Inspector ile denemek için:</p>
+                <pre class="bg-white p-2 border rounded"><code>npx @@modelcontextprotocol/inspector</code></pre>
+                <p class="mb-1">Araçlar:</p>
+                <ul class="mb-2">
+                    <li><code>klinik_bilgisi</code> – hizmetler ve veterinerler</li>
+                    <li><code>uygun_saatler</code> – bir gün ve hizmet için boş saatler</li>
+                    <li><code>asi_takvimi</code> – hayvanlarınızın aşı geçmişi, yaklaşan ve geciken aşılar</li>
+                    <li><code>randevularim</code> – randevularınız</li>
+                    <li><code>randevu_olustur</code> – yeni randevu alır (veri yazar)</li>
+                    <li><code>randevu_iptal</code> – randevunuzu iptal eder (veri yazar)</li>
+                </ul>
+                <p class="mb-0">Aynı anahtar REST API (<code>/api/...</code>) isteklerinde de kullanılabilir.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $('#kopyala').on('click', function () {
+            const kutu = document.getElementById('yeni-anahtar');
+            navigator.clipboard.writeText(kutu.value).then(() => $(this).text('Kopyalandı ✓'));
+        });
+    </script>
+}

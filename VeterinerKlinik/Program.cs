@@ -1,6 +1,11 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using ModelContextProtocol;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using VeterinerKlinik.Mcp;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
@@ -68,6 +73,22 @@ builder.Services.ConfigureApplicationCookie(options =>
     }
 });
 
+// ---------- Kişisel erişim anahtarı ile kimlik doğrulama (MCP ve REST API için) ----------
+// "Authorization: Bearer vk_..." başlığı varsa anahtar doğrulanır, yoksa her zamanki gibi çerez kullanılır.
+const string CerezVeyaAnahtar = "CerezVeyaAnahtar";
+builder.Services.AddAuthentication(o =>
+    {
+        o.DefaultAuthenticateScheme = CerezVeyaAnahtar;
+        o.DefaultChallengeScheme = CerezVeyaAnahtar;
+        o.DefaultForbidScheme = CerezVeyaAnahtar;
+    })
+    .AddScheme<AuthenticationSchemeOptions, ErisimAnahtariKimlikDogrulama>(ErisimAnahtariKimlikDogrulama.Sema, null)
+    .AddPolicyScheme(CerezVeyaAnahtar, "Çerez veya erişim anahtarı", o =>
+        o.ForwardDefaultSelector = ctx =>
+            ctx.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? ErisimAnahtariKimlikDogrulama.Sema
+                : IdentityConstants.ApplicationScheme);
+
 builder.Services.AddControllersWithViews(o =>
     {
         // Model bağlama (tür dönüşümü) hata mesajları Türkçe olsun. Örn. ?durum=abc veya "kilo": "x"
@@ -99,6 +120,25 @@ builder.Services.AddScoped<EvcilHayvanServisi>();
 builder.Services.AddScoped<FotografServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<KlinikServisi>();
+builder.Services.AddScoped<ErisimAnahtariServisi>();
+
+// ---------- MCP sunucusu ----------
+// Yapay zekâ istemcileri /mcp adresinden bağlanır (Streamable HTTP). Durumsuz (stateless) çalışır:
+// her istek kendi erişim anahtarıyla gelir ve ayrı ayrı doğrulanır.
+builder.Services.AddHttpContextAccessor(); // araçların isteği yapan kullanıcıyı öğrenmesi için
+builder.Services.AddMcpServer(o =>
+    {
+        o.ServerInfo = new() { Name = "veteriner-klinik", Version = "1.0.0" };
+        o.ServerInstructions =
+            "Veteriner kliniği asistanı. Kullanıcı yalnızca kendi evcil hayvanlarını ve randevularını görür. " +
+            "Hizmet/hekim adlarını bilmiyorsan önce klinik_bilgisi aracını çağır. Randevu almadan önce uygun_saatler ile boş saatleri kontrol et. " +
+            "Tarih ve saatleri kullanıcıya Türkçe biçimde (16.12.2026 Çarşamba 10:00) söyle.";
+    })
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<KlinikAraclari>(new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, // Türkçe karakterler okunaklı kalsın
+    });
 
 var app = builder.Build();
 
@@ -134,7 +174,12 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// MCP uç noktası: YALNIZCA kişisel erişim anahtarıyla (çerezle değil) çağrılabilir
+app.MapMcp("/mcp")
+    .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = ErisimAnahtariKimlikDogrulama.Sema });
+
 app.Run();
 
-/// <summary>Adres /api ile başlıyorsa REST API isteğidir.</summary>
-static bool ApiIstegiMi(HttpRequest request) => request.Path.StartsWithSegments("/api");
+/// <summary>Adres /api veya /mcp ile başlıyorsa makine istemcisidir: HTML sayfası yerine JSON / durum kodu döner.</summary>
+static bool ApiIstegiMi(HttpRequest request) =>
+    request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/mcp");

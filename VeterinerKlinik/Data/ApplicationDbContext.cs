@@ -19,6 +19,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<EvcilHayvan> EvcilHayvanlar => Set<EvcilHayvan>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
+    public DbSet<ErisimAnahtari> ErisimAnahtarlari => Set<ErisimAnahtari>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -78,6 +79,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
             // Çakışma kontrolü "bu hekimin bu tarihteki randevuları" diye sorgulanacak
             r.HasIndex(x => new { x.VeterinerId, x.BaslangicZamani });
+        });
+
+        // Kullanıcı silinirse erişim anahtarları da silinir; her istekte özete göre arandığı için indeks
+        builder.Entity<ErisimAnahtari>(a =>
+        {
+            a.HasOne(x => x.Kullanici).WithMany()
+                .HasForeignKey(x => x.KullaniciId).OnDelete(DeleteBehavior.Cascade);
+            a.HasIndex(x => x.Ozet).IsUnique();
         });
 
         BaslangicVerileriniEkle(builder);
