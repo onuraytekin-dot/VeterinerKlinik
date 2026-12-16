@@ -1,5 +1,29 @@
+/* ================= Veteriner Kliniği teması =================
+   Bootstrap 5'in renk değişkenleri klinik yeşili (teal) ile değiştirildi;
+   böylece btn-primary, bg-primary, text-primary, nav-pills vb. hepsi aynı renge uyar. */
+
+:root {
+  --vk-ana: #0f766e;
+  --vk-ana-koyu: #115e59;
+  --vk-ana-acik: #ccfbf1;
+  --vk-vurgu: #f59e0b;
+  --vk-zemin: #f5f7f6;
+
+  --bs-primary: #0f766e;
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-primary-text-emphasis: #115e59;
+  --bs-primary-bg-subtle: #ccfbf1;
+  --bs-primary-border-subtle: #99f6e4;
+  --bs-link-color: #0f766e;
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: #115e59;
+  --bs-link-hover-color-rgb: 17, 94, 89;
+}
+
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,17 +32,184 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  background-color: var(--vk-zemin);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body > .container {
+  flex: 1 0 auto;
+}
+
+/* ---------- Butonlar ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--vk-ana);
+  --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-bg: var(--vk-ana-koyu);
+  --bs-btn-hover-border-color: var(--vk-ana-koyu);
+  --bs-btn-active-bg: var(--vk-ana-koyu);
+  --bs-btn-active-border-color: var(--vk-ana-koyu);
+  --bs-btn-disabled-bg: var(--vk-ana);
+  --bs-btn-disabled-border-color: var(--vk-ana);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vk-ana);
+  --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-bg: var(--vk-ana);
+  --bs-btn-hover-border-color: var(--vk-ana);
+  --bs-btn-active-bg: var(--vk-ana-koyu);
+  --bs-btn-active-border-color: var(--vk-ana-koyu);
+}
+
+.btn:focus-visible, .btn-link.nav-link:focus, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: #5eead4;
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--vk-ana);
+  border-color: var(--vk-ana);
+}
+
+/* ---------- Üst menü ---------- */
+.navbar-vk {
+  background: linear-gradient(90deg, var(--vk-ana-koyu), var(--vk-ana));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-vk .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.navbar-vk .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.navbar-vk .nav-link:hover,
+.navbar-vk .nav-link:focus,
+.navbar-vk .nav-link.active {
+  color: #fff;
+}
+
+.navbar-vk .btn-randevu {
+  background: var(--vk-vurgu);
+  border-color: var(--vk-vurgu);
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.navbar-vk .btn-randevu:hover {
+  background: #d97706;
+  border-color: #d97706;
+  color: #fff;
+}
+
+/* ---------- Kartlar ---------- */
+.card {
+  border-color: rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Panel özet kutuları (sayı + açıklama) */
+.ozet-kutu {
+  border: 0;
+  border-left: 4px solid var(--vk-ana);
+}
+
+.ozet-kutu .sayi {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ozet-kutu.uyari { border-left-color: var(--vk-vurgu); }
+.ozet-kutu.tehlike { border-left-color: #dc3545; }
+.ozet-kutu.bilgi { border-left-color: #0dcaf0; }
+
+/* ---------- Ana sayfa ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--vk-ana-koyu) 0%, var(--vk-ana) 55%, #14b8a6 100%);
+  color: #fff;
+  border-radius: 1.25rem;
+  padding: 3rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "🐾";
+  position: absolute;
+  right: -1rem;
+  bottom: -2.5rem;
+  font-size: 12rem;
+  opacity: 0.12;
+  transform: rotate(-20deg);
+  pointer-events: none;
+}
+
+.hero .lead {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.ikon-kutu {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: var(--vk-ana-acik);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--vk-ana-acik);
+  color: var(--vk-ana-koyu);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.bolum-baslik {
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.saat-tablosu td, .saat-tablosu th {
+  padding: 0.35rem 0.5rem;
+}
+
+/* Bootstrap tabloda arka planı hücreye verir; bu yüzden hücreleri boyuyoruz */
+.bugun-satir > td,
+.bugun-satir > th {
+  --bs-table-bg: var(--vk-ana-acik);
+  font-weight: 600;
+}
+
+/* ---------- Alt bilgi ---------- */
+.footer {
+  background: #fff;
+  font-size: 0.9rem;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

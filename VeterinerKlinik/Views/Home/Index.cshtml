@@ -1,15 +1,111 @@
-﻿@{
+﻿@model VeterinerKlinik.Models.ViewModels.ZiyaretciAnaSayfaViewModel
+@{
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center py-4">
-    <h1 class="display-5">🐾 Veteriner Kliniği</h1>
-    <p class="lead text-muted">Randevu ve Hasta Takip Sistemi</p>
+@* -------- Karşılama -------- *@
+<section class="hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold">Can dostlarınız için<br />kolay randevu, düzenli takip</h1>
+            <p class="lead mt-3">
+                Uygun saati görün, online randevu alın; aşı takvimini ve muayene geçmişini tek yerden takip edin.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-light btn-lg fw-semibold">Ücretsiz Üye Ol</a>
+                <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-light btn-lg">Giriş Yap</a>
+            </div>
+        </div>
+    </div>
+</section>
 
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <p>Evcil hayvanlarınız için online randevu alın, aşı takvimini takip edin.</p>
-        <a asp-controller="Hesap" asp-action="Kayit" class="btn btn-primary me-2">Üye Ol</a>
-        <a asp-controller="Hesap" asp-action="Giris" class="btn btn-outline-primary">Giriş Yap</a>
-    }
-</div>
+@* -------- Nasıl çalışır -------- *@
+<section class="mb-5">
+    <div class="row g-3">
+        @foreach (var (ikon, baslik, metin) in new[]
+        {
+            ("📝", "1. Üye olun, hayvanınızı ekleyin", "Türü, ırkı, doğum tarihi ve kilosuyla; isterseniz fotoğrafıyla."),
+            ("📅", "2. Uygun saati seçin", "Hizmeti ve günü seçin; boş saatler hekimlere göre anında listelenir."),
+            ("✅", "3. Onayı bekleyin", "Hekiminiz randevuyu onaylar; muayene notu ve aşılar kaydınıza işlenir."),
+        })
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex gap-3">
+                        <span class="ikon-kutu">@ikon</span>
+                        <div>
+                            <h2 class="h6 mb-1">@baslik</h2>
+                            <p class="text-muted small mb-0">@metin</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@* -------- Hizmetler -------- *@
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end">
+        <h2 class="h4 bolum-baslik">Hizmetlerimiz</h2>
+        <a asp-controller="Hizmetler" asp-action="Index" class="small mb-3">Tümü &rarr;</a>
+    </div>
+    <div class="row g-3">
+        @foreach (var h in Model.Hizmetler.Take(6))
+        {
+            <div class="col-sm-6 col-lg-4">
+                <a asp-controller="Hizmetler" asp-action="Detay" asp-route-id="@h.Id" class="text-decoration-none text-reset">
+                    <div class="card card-hover h-100">
+                        <div class="card-body">
+                            <h3 class="h6 mb-1">@h.Ad</h3>
+                            <p class="text-muted small mb-3">@h.Aciklama</p>
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-primary-subtle text-primary-emphasis">⏱ @h.SureDakika dk</span>
+                                <span class="fw-semibold">@Gosterim.Para(h.Ucret)</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+@* -------- Veterinerler + çalışma saatleri -------- *@
+<section class="mb-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <h2 class="h4 bolum-baslik">Veteriner Hekimlerimiz</h2>
+            <div class="row g-3">
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <div class="col-md-6">
+                        <a asp-controller="Veterinerler" asp-action="Detay" asp-route-id="@v.Id" class="text-decoration-none text-reset">
+                            <div class="card card-hover h-100">
+                                <div class="card-body d-flex gap-3">
+                                    <span class="avatar">@Gosterim.BasHarfler(v.AdSoyad)</span>
+                                    <div>
+                                        <h3 class="h6 mb-0">@v.AdSoyad</h3>
+                                        <div class="small text-muted mb-2">@v.Unvan</div>
+                                        @foreach (var u in v.Uzmanliklar.OrderBy(x => x.Ad))
+                                        {
+                                            <span class="badge bg-light text-dark border me-1">@u.Ad</span>
+                                        }
+                                        <div class="small text-muted mt-2">
+                                            @string.Join(", ", v.Musaitlikler.Select(m => m.Gun).Distinct()
+                                                .OrderBy(Gosterim.GunSirasi).Select(Gosterim.GunKisa))
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <h2 class="h4 bolum-baslik">Bizi Ziyaret Edin</h2>
+            <partial name="_CalismaSaatleriKarti" model="Model.CalismaSaatleri" />
+        </div>
+    </div>
+</section>

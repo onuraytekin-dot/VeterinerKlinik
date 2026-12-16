@@ -1,0 +1,29 @@
+@model List<CalismaSaati>
+@{
+    var bugun = DateTime.Today.DayOfWeek;
+    var bugunku = Model.FirstOrDefault(s => s.Gun == bugun);
+    var simdi = TimeOnly.FromDateTime(DateTime.Now);
+    var acikMi = bugunku is { KapaliMi: false } && simdi >= bugunku.AcilisSaati && simdi < bugunku.KapanisSaati;
+}
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 class="h6 mb-0">🕘 Çalışma Saatleri</h2>
+            <span class="badge @(acikMi ? "bg-success" : "bg-secondary")">@(acikMi ? "Şu an açık" : "Şu an kapalı")</span>
+        </div>
+        <table class="table table-sm saat-tablosu mb-0">
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr class="@(s.Gun == bugun ? "bugun-satir" : "")">
+                    <td>@Gosterim.GunAdi(s.Gun)</td>
+                    <td class="text-end">
+                        @if (s.KapaliMi) { <span class="text-muted">Kapalı</span> }
+                        else { @(s.AcilisSaati.ToString("HH:mm") + " – " + s.KapanisSaati.ToString("HH:mm")) }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

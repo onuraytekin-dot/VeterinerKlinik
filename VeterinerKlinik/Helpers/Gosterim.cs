@@ -60,4 +60,26 @@ public static class Gosterim
 
     /// <summary>Sıralama için: Pazartesi=0 ... Pazar=6</summary>
     public static int GunSirasi(DayOfWeek gun) => ((int)gun + 6) % 7;
+
+    /// <summary>Kısa gün adı: Pzt, Sal, Çar, Per, Cum, Cmt, Paz.</summary>
+    public static string GunKisa(DayOfWeek gun) =>
+        new[] { "Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt" }[(int)gun];
+
+    /// <summary>Fotoğrafı olmayan hayvanlar için türüne göre simge.</summary>
+    public static string TurIkonu(string? tur) => tur?.Trim() switch
+    {
+        "Kedi" => "🐱",
+        "Köpek" => "🐶",
+        "Kuş" => "🐦",
+        "Tavşan" => "🐰",
+        "Hamster" => "🐹",
+        "Balık" => "🐟",
+        "Kaplumbağa" => "🐢",
+        _ => "🐾",
+    };
+
+    /// <summary>Ad soyadın baş harfleri, örn. "Dr. Ayşe Yılmaz" → "AY".</summary>
+    public static string BasHarfler(string adSoyad) =>
+        string.Concat(adSoyad.Replace("Dr.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(p => char.ToUpper(p[0], Tr)));
 }

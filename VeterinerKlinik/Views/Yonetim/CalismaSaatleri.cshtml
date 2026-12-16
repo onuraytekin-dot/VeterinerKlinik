@@ -1,0 +1,65 @@
+@model List<CalismaSaati>
+@{
+    ViewData["Title"] = "Klinik Çalışma Saatleri";
+}
+
+<h1 class="h3">Klinik Çalışma Saatleri</h1>
+<p class="text-muted">
+    Randevular yalnızca bu saatler içinde alınabilir. Hekimlerin müsaitlik saatleri de bu aralıkla kesiştirilir.
+    Saat değiştirildiğinde mevcut randevular iptal edilmez; dışarıda kalanlar varsa uyarı gösterilir.
+</p>
+
+<div class="card" style="max-width: 46rem">
+    <div class="card-body">
+        <form asp-action="CalismaSaatleri" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <table class="table align-middle mb-3">
+                <thead><tr><th>Gün</th><th>Kapalı</th><th>Açılış</th><th>Kapanış</th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var s = Model[i];
+                    <tr class="saat-satir @(s.Gun == DateTime.Today.DayOfWeek ? "bugun-satir" : "")">
+                        <td>
+                            @Gosterim.GunAdi(s.Gun)
+                            <input type="hidden" name="saatler[@i].Gun" value="@((int)s.Gun)" />
+                        </td>
+                        <td>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input kapali-kutu" type="checkbox" role="switch" name="saatler[@i].KapaliMi" value="true"
+                                       id="kapali-@i" @(s.KapaliMi ? "checked" : "") aria-label="@Gosterim.GunAdi(s.Gun) kapalı" />
+                                <input type="hidden" name="saatler[@i].KapaliMi" value="false" />
+                            </div>
+                        </td>
+                        <td><input type="time" class="form-control saat-kutu" name="saatler[@i].AcilisSaati" value="@s.AcilisSaati.ToString("HH:mm")" step="900" required aria-label="@Gosterim.GunAdi(s.Gun) açılış" /></td>
+                        <td><input type="time" class="form-control saat-kutu" name="saatler[@i].KapanisSaati" value="@s.KapanisSaati.ToString("HH:mm")" step="900" required aria-label="@Gosterim.GunAdi(s.Gun) kapanış" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Kapalı işaretlenen günün saat kutularını soluklaştır (değerler yine de gönderilir)
+        function guncelle(kutu) {
+            $(kutu).closest('tr').find('.saat-kutu').toggleClass('opacity-50', kutu.checked);
+        }
+        $('.kapali-kutu').each(function () { guncelle(this); }).on('change', function () { guncelle(this); });
+
+        // İstemci tarafı kontrol: açık günlerde kapanış açılıştan sonra olmalı
+        $('form').on('submit', function (e) {
+            let hata = '';
+            $('.saat-satir').each(function () {
+                const kapali = $(this).find('.kapali-kutu').is(':checked');
+                const [acilis, kapanis] = $(this).find('.saat-kutu').map((_, x) => x.value).get();
+                if (!kapali && kapanis <= acilis) hata += $(this).find('td:first').text().trim() + ': kapanış saati açılıştan sonra olmalıdır.\n';
+            });
+            if (hata) { e.preventDefault(); alert(hata); }
+        });
+    </script>
+}

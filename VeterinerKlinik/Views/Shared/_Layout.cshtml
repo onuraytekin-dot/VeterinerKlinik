@@ -10,69 +10,82 @@
     <link rel="stylesheet" href="~/VeterinerKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var girisli = User.Identity?.IsAuthenticated == true;
+        var admin = User.IsInRole(Roller.Admin);
+        var veteriner = User.IsInRole(Roller.Veteriner);
+        var uye = girisli && !admin && !veteriner;
+        var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+        string Aktif(params string[] controllerlar) => controllerlar.Contains(aktifController) ? "active" : "";
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Menüyü aç/kapat">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-vk mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">🐾 Veteriner Kliniği</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ana-menu"
+                        aria-controls="ana-menu" aria-expanded="false" aria-label="Menüyü aç/kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
-                        </li>
-                        @if (User.IsInRole(Roller.Veteriner))
+                <div class="collapse navbar-collapse" id="ana-menu">
+                    <ul class="navbar-nav me-auto">
+                        @* ---- Rolüne göre menü: her kullanıcı yalnızca işine yarayan bağlantıları görür ---- *@
+                        @if (veteriner)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-controller="VeterinerPaneli" asp-action="Index">Panelim</a>
-                            </li>
+                            <li class="nav-item"><a class="nav-link @Aktif("VeterinerPaneli")" asp-controller="VeterinerPaneli" asp-action="Index">Panelim</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Randevular")" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("EvcilHayvanlar", "AsiKayitlari")" asp-controller="EvcilHayvanlar" asp-action="Index">Hastalar</a></li>
                         }
-                        @if (User.Identity?.IsAuthenticated == true)
+                        else if (admin)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="EvcilHayvanlar" asp-action="Index">
-                                    @(User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner) ? "Evcil Hayvanlar" : "Evcil Hayvanlarım")
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Randevular" asp-action="Index">
-                                    @(User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner) ? "Randevular" : "Randevularım")
-                                </a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roller.Admin))
-                        {
+                            <li class="nav-item"><a class="nav-link @Aktif("Yonetim")" asp-controller="Yonetim" asp-action="Index">Yönetim Paneli</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("VeterinerPaneli")" asp-controller="VeterinerPaneli" asp-action="Index">Onaylar</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Randevular")" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                <a class="nav-link dropdown-toggle @Aktif("Hizmetler", "Veterinerler", "UzmanlikAlanlari", "EvcilHayvanlar")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Kayıtlar</a>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="VeterinerPaneli" asp-action="Index">Randevu Paneli (Onaylar)</a></li>
-                                    <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
                                     <li><a class="dropdown-item" asp-controller="UzmanlikAlanlari" asp-action="Index">Uzmanlık Alanları</a></li>
+                                    <li><a class="dropdown-item" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlar</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Yonetim" asp-action="Uyeler">Üyeler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Yonetim" asp-action="CalismaSaatleri">Klinik Çalışma Saatleri</a></li>
                                 </ul>
                             </li>
                         }
+                        else
+                        {
+                            @if (uye)
+                            {
+                                <li class="nav-item"><a class="nav-link @Aktif("EvcilHayvanlar", "AsiKayitlari")" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a></li>
+                                <li class="nav-item"><a class="nav-link @Aktif("Randevular")" asp-controller="Randevular" asp-action="Index">Randevularım</a></li>
+                            }
+                            <li class="nav-item"><a class="nav-link @Aktif("Hizmetler")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Veterinerler")" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                        }
                     </ul>
+                    @if (uye || !girisli)
+                    {
+                        <a class="btn btn-sm btn-randevu me-lg-3 my-2 my-lg-0" asp-controller="Randevular" asp-action="Ekle">+ Randevu Al</a>
+                    }
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-4">
             @if (TempData["Basari"] is string basari)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     @basari
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Uyari"] is string uyari)
+            {
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    @uyari
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
                 </div>
             }
@@ -87,9 +100,13 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+    <footer class="border-top footer text-muted py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 Veteriner Kliniği · Randevu ve Hasta Takip Sistemi</span>
+            <span>
+                <a class="text-muted" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a> ·
+                <a class="text-muted" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+            </span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
