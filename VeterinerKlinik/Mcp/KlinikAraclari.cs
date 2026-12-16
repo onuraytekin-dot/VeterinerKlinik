@@ -11,7 +11,7 @@ using VeterinerKlinik.Services;
 namespace VeterinerKlinik.Mcp;
 
 /// <summary>
-/// MCP sunucusunun araçları (tools). Bir yapay zekâ istemcisi (Claude Desktop, MCP Inspector vb.)
+/// MCP sunucusunun araçları (tools). Bir MCP istemcisi (MCP Inspector, VS Code vb.)
 /// bu araçları çağırarak klinikle konuşabilir: "Pamuk'un aşısı ne zaman?", "Yarın muayene için boş saat var mı?",
 /// "Karabaş'a Cuma 10:00'a randevu al".
 ///

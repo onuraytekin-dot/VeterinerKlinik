@@ -20,7 +20,7 @@ Sistem ile:
 - Randevular hekimin müsaitliği, mevcut randevular ve hizmet süresi dikkate alınarak çakışma kontrolüyle oluşturulur; "Bekliyor" durumundaki randevular Admin veya ilgili veteriner tarafından onaylanır/reddedilir.
 - Tamamlanan randevular için hekim muayene notu girer.
 - REST API üzerinden LINQ ile filtrelenmiş raporlar (uygun hekimler, aşı takvimi, hizmet bazlı ciro vb.) sunulur.
-- Bir **MCP (Model Context Protocol) sunucusu** sayesinde yapay zekâ asistanları (Claude Desktop, VS Code vb.) uygulamanın araçlarını çağırabilir: ör. "Pamuk'un bir sonraki aşısı ne zaman?"
+- Bir **MCP (Model Context Protocol) sunucusu** sayesinde MCP istemcileri (MCP Inspector, VS Code vb.) uygulamanın araçlarını çağırabilir: ör. "Pamuk'un bir sonraki aşısı ne zaman?"
 
 ## Kullanılan Teknolojiler
 

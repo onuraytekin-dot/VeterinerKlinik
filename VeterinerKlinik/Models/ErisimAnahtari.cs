@@ -15,7 +15,7 @@ public class ErisimAnahtari
     public string KullaniciId { get; set; } = string.Empty;
     public ApplicationUser? Kullanici { get; set; }
 
-    /// <summary>Kullanıcının verdiği ad, örn. "MCP Inspector", "Claude Desktop".</summary>
+    /// <summary>Kullanıcının verdiği ad, örn. "MCP Inspector", "VS Code".</summary>
     [Required, StringLength(50)]
     [Display(Name = "Anahtar Adı")]
     public string Ad { get; set; } = string.Empty;

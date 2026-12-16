@@ -7,7 +7,7 @@
 
 <h1 class="h3">Erişim Anahtarlarım</h1>
 <p class="text-muted">
-    Yapay zekâ asistanınızı (Claude Desktop, MCP Inspector vb.) kliniğe bağlamak için kişisel erişim anahtarı oluşturun.
+    MCP istemcinizi (MCP Inspector, VS Code vb.) kliniğe bağlamak için kişisel erişim anahtarı oluşturun.
     Asistan bu anahtarla <strong>yalnızca sizin</strong> hayvanlarınızı ve randevularınızı görebilir, sizin adınıza randevu alabilir.
     Anahtarınızı kimseyle paylaşmayın; gerekmediğinde silin.
 </p>
@@ -30,7 +30,7 @@
             <div class="card-body">
                 <h2 class="h6">Yeni Anahtar Oluştur</h2>
                 <form asp-action="Olustur" method="post" class="d-flex gap-2">
-                    <input type="text" name="ad" class="form-control" maxlength="50" required placeholder="Örn. Claude Desktop" />
+                    <input type="text" name="ad" class="form-control" maxlength="50" required placeholder="Örn. MCP Inspector" />
                     <button type="submit" class="btn btn-primary text-nowrap">Oluştur</button>
                 </form>
             </div>
