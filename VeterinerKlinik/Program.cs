@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using VeterinerKlinik.Mcp;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
@@ -112,6 +113,25 @@ builder.Services.AddControllersWithViews(o =>
         // Türkçe karakterler ve tırnaklar ç, " gibi kaçış dizilerine çevrilmeden okunaklı yazılsın.
         // (JSON yalnızca API yanıtı olarak gönderiliyor, HTML içine gömülmüyor; bu yüzden güvenli.)
         o.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+    })
+    .ConfigureApiBehaviorOptions(o =>
+    {
+        // API doğrulama hatası (400) cevabı Türkçe olsun. JSON hiç okunamadıysa
+        // (bozuk JSON) teknik ayrıştırıcı mesajı yerine sade bir açıklama döner.
+        o.InvalidModelStateResponseFactory = baglam =>
+        {
+            var durum = baglam.ModelState;
+            var bozukJson = durum.TryGetValue("$", out var kok) && kok.Errors.Count > 0;
+            var hatalar = bozukJson
+                ? new Dictionary<string, string[]> { ["json"] = ["İstek gövdesi geçerli bir JSON değil."] }
+                : durum.Where(x => x.Value!.Errors.Count > 0)
+                       .ToDictionary(x => x.Key, x => x.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
+            return new BadRequestObjectResult(new ValidationProblemDetails(hatalar)
+            {
+                Title = "Gönderilen veriler geçerli değil.",
+                Status = StatusCodes.Status400BadRequest,
+            });
+        };
     });
 
 // ---------- Servis katmanı ----------

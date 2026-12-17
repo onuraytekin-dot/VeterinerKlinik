@@ -69,6 +69,18 @@ body > .container {
   box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.25);
 }
 
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--vk-ana);
+  --bs-nav-link-color: var(--vk-ana);
+  --bs-nav-link-hover-color: var(--vk-ana-koyu);
+}
+
+.pagination {
+  --bs-pagination-color: var(--vk-ana);
+  --bs-pagination-active-bg: var(--vk-ana);
+  --bs-pagination-active-border-color: var(--vk-ana);
+}
+
 .form-check-input:checked {
   background-color: var(--vk-ana);
   border-color: var(--vk-ana);
