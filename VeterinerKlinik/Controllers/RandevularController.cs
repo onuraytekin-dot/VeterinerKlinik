@@ -79,13 +79,18 @@ public class RandevularController(
 
     // GET: /Randevular/Ekle?hayvanId=1
     [Authorize(Roles = $"{Roller.Uye},{Roller.Admin}")]
-    public async Task<IActionResult> Ekle(int? hayvanId, int? hizmetId)
+    // Hizmet / hekim sayfalarındaki "boş saat" bağlantıları formu önceden doldurur:
+    // /Randevular/Ekle?hizmetId=1&veterinerId=2&tarih=2026-12-21&saat=10:30
+    public async Task<IActionResult> Ekle(int? hayvanId, int? hizmetId, int? veterinerId, DateOnly? tarih, TimeOnly? saat)
     {
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
         var model = new RandevuFormViewModel
         {
             EvcilHayvanId = hayvanId,
             HizmetId = hizmetId,
-            Tarih = DateOnly.FromDateTime(DateTime.Today.AddDays(1)),
+            VeterinerId = veterinerId,
+            Tarih = tarih is { } t && t >= bugun ? t : bugun.AddDays(1),
+            Saat = saat,
         };
         await SecenekleriDoldurAsync(model);
         if (model.HayvanSecenekleri.Count == 0)

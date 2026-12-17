@@ -2,10 +2,14 @@
 @{
     ViewData["Title"] = "Hizmetler";
     var admin = User.IsInRole(Roller.Admin);
+    var veteriner = User.IsInRole(Roller.Veteriner);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Hizmetlerimiz</h1>
+<div class="sayfa-baslik mb-4">
+    <div>
+        <h1 class="h3 mb-1">Hizmetlerimiz</h1>
+        <p class="text-muted mb-0">Süre ve ücretleriyle kliniğimizde sunulan tüm hizmetler. Bir hizmete tıklayarak en yakın boş saatleri görebilirsiniz.</p>
+    </div>
     @if (admin)
     {
         <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hizmet</a>
@@ -18,38 +22,86 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Hizmet</th>
-                    <th>Açıklama</th>
-                    <th class="text-end">Süre</th>
-                    <th class="text-end">Ücret</th>
-                    <th class="text-center">Veteriner</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var h in Model)
-                {
-                    <tr>
-                        <td class="fw-semibold">@h.Ad</td>
-                        <td class="text-muted small">@h.Aciklama</td>
-                        <td class="text-end">@h.SureDakika dk</td>
-                        <td class="text-end">@Gosterim.Para(h.Ucret)</td>
-                        <td class="text-center"><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">@h.Veterinerler.Count</span></td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+    @* Arama ve sıralama tamamen istemci tarafında (jQuery) çalışır *@
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <input type="search" id="hizmet-ara" class="form-control" style="max-width:20rem" placeholder="Hizmet ara..." aria-label="Hizmet ara" />
+        <select id="hizmet-sirala" class="form-select" style="max-width:14rem" aria-label="Sırala">
+            <option value="ad">Ada göre</option>
+            <option value="ucret-artan">Ücret: düşükten yükseğe</option>
+            <option value="ucret-azalan">Ücret: yüksekten düşüğe</option>
+            <option value="sure">Süreye göre</option>
+        </select>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3" id="hizmet-kartlari">
+        @foreach (var h in Model)
+        {
+            <div class="col hizmet-kolon" data-ad="@h.Ad.ToLower()" data-ucret="@h.Ucret" data-sure="@h.SureDakika">
+                <div class="card h-100 card-hover">
+                    <div class="card-body">
+                        <div class="d-flex gap-3 mb-3">
+                            <span class="ikon-kutu">@Gosterim.HizmetIkonu(h.Ad)</span>
+                            <div>
+                                <h2 class="h5 mb-1">
+                                    <a asp-action="Detay" asp-route-id="@h.Id" class="stretched-link text-reset text-decoration-none">@h.Ad</a>
+                                </h2>
+                                <p class="text-muted small mb-0">@h.Aciklama</p>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">⏱ @h.SureDakika dk</span>
+                            <span class="badge rounded-pill bg-light text-dark border">
+                                @(h.Veterinerler.Count == 0 ? "Hekim yok" : $"{h.Veterinerler.Count} hekim")
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold">@Gosterim.Para(h.Ucret)</span>
+                        @* Yönetici butonları kartın tıklanabilir alanının üstünde kalsın diye position-relative *@
+                        <div class="position-relative" style="z-index:2">
                             @if (admin)
                             {
                                 <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                             }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                            else if (!veteriner && h.Veterinerler.Count > 0)
+                            {
+                                <a asp-controller="Randevular" asp-action="Ekle" asp-route-hizmetId="@h.Id" class="btn btn-sm btn-primary">Randevu Al</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
+    <p id="hizmet-yok" class="text-muted mt-3 d-none">Aramanızla eşleşen hizmet bulunamadı.</p>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            const $kolonlar = $('.hizmet-kolon');
+            $('#hizmet-ara').on('input', function () {
+                const aranan = $(this).val().toLocaleLowerCase('tr-TR').trim();
+                let gorunen = 0;
+                $kolonlar.each(function () {
+                    const eslesti = $(this).data('ad').toString().includes(aranan);
+                    $(this).toggleClass('d-none', !eslesti);
+                    if (eslesti) gorunen++;
+                });
+                $('#hizmet-yok').toggleClass('d-none', gorunen > 0);
+            });
+            $('#hizmet-sirala').on('change', function () {
+                const tur = $(this).val();
+                const sirali = $kolonlar.get().sort(function (a, b) {
+                    const x = $(a).data(), y = $(b).data();
+                    if (tur === 'ucret-artan') return x.ucret - y.ucret;
+                    if (tur === 'ucret-azalan') return y.ucret - x.ucret;
+                    if (tur === 'sure') return x.sure - y.sure;
+                    return x.ad.toString().localeCompare(y.ad.toString(), 'tr');
+                });
+                $('#hizmet-kartlari').append(sirali);
+            });
+        });
+    </script>
 }

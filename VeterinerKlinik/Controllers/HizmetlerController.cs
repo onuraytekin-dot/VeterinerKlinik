@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers;
 
@@ -11,8 +12,10 @@ namespace VeterinerKlinik.Controllers;
 /// Listeyi herkes görebilir; ekleme/düzenleme/silme yalnızca Admin'e açıktır.
 /// </summary>
 [Authorize(Roles = Roller.Admin)]
-public class HizmetlerController(ApplicationDbContext db) : Controller
+public class HizmetlerController(ApplicationDbContext db, RandevuServisi randevuServisi) : Controller
 {
+    /// <summary>Hizmet detayında gösterilen "en yakın boş saatler": hekim başına ilk uygun gün ve o günün ilk saatleri.</summary>
+    public record EnYakinUygunluk(int VeterinerId, string AdSoyad, DateOnly Tarih, List<TimeOnly> Saatler);
     // GET: /Hizmetler
     [AllowAnonymous]
     public async Task<IActionResult> Index()
@@ -29,9 +32,24 @@ public class HizmetlerController(ApplicationDbContext db) : Controller
     public async Task<IActionResult> Detay(int id)
     {
         var hizmet = await db.Hizmetler
-            .Include(h => h.Veterinerler)
+            .Include(h => h.Veterinerler).ThenInclude(v => v.Uzmanliklar)
+            .Include(h => h.Veterinerler).ThenInclude(v => v.Musaitlikler)
             .FirstOrDefaultAsync(h => h.Id == id);
         if (hizmet is null) return NotFound();
+
+        // Önümüzdeki 14 gün içinde her hekimin ilk boş günü ve o günün ilk 6 saati.
+        // Uygunluk, randevu ekranı / API / MCP ile aynı servis fonksiyonuyla hesaplanır.
+        var enYakin = new List<EnYakinUygunluk>();
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        for (var gun = 0; gun < 14 && enYakin.Count < hizmet.Veterinerler.Count; gun++)
+        {
+            var tarih = bugun.AddDays(gun);
+            foreach (var h in await randevuServisi.UygunSaatlerAsync(id, tarih))
+                if (h.Saatler.Count > 0 && enYakin.All(x => x.VeterinerId != h.VeterinerId))
+                    enYakin.Add(new EnYakinUygunluk(h.VeterinerId, h.AdSoyad, tarih, h.Saatler.Take(6).ToList()));
+        }
+        ViewBag.EnYakin = enYakin.OrderBy(x => x.Tarih).ThenBy(x => x.Saatler[0]).ToList();
+        ViewBag.DigerHizmetler = await db.Hizmetler.Where(h => h.Id != id).OrderBy(h => h.Ad).ToListAsync();
         return View(hizmet);
     }
 

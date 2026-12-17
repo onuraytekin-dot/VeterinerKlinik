@@ -261,6 +261,57 @@ dl.row > dd {
   font-size: 4.5rem;
 }
 
+/* ---------- Sayfa başlığı ve detay bandı ---------- */
+.sayfa-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.detay-bant {
+  background: linear-gradient(135deg, var(--vk-ana-koyu), var(--vk-ana) 60%, #14b8a6);
+  color: #fff;
+  border-radius: 1.25rem;
+  padding: 2rem;
+}
+
+.ikon-buyuk {
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 2.4rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.bant-kutu {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  padding: 0.6rem 1.2rem;
+}
+
+/* Hekimin çalıştığı günler: Pzt Sal Çar ... */
+.gun-seridi {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.gun-hap {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #f1f5f4;
+  color: #9ca3af;
+}
+
+.gun-hap.acik {
+  background: var(--vk-ana-acik);
+  color: var(--vk-ana-koyu);
+}
+
 /* ---------- Randevu detayı özeti ---------- */
 .randevu-ozet {
   background: #f8faf9;

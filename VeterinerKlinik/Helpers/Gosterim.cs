@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using VeterinerKlinik.Models;
 
 namespace VeterinerKlinik.Helpers;
 
@@ -78,6 +79,36 @@ public static class Gosterim
             "kaplumbağa" => "🐢",
             _ => "<span class=\"pati text-primary\" aria-hidden=\"true\"></span>",
         });
+
+    /// <summary>Hizmet adına göre simge (kart ve başlıklarda). Eşleşme yoksa stetoskop.</summary>
+    public static string HizmetIkonu(string? ad)
+    {
+        var a = (ad ?? "").ToLower(Tr);
+        return a.Contains("aşı") ? "💉"
+             : a.Contains("diş") ? "🦷"
+             : a.Contains("kısır") || a.Contains("ameliyat") || a.Contains("operasyon") || a.Contains("cerrah") ? "🏥"
+             : a.Contains("tıraş") || a.Contains("bakım") || a.Contains("banyo") ? "✂️"
+             : a.Contains("çip") ? "📡"
+             : a.Contains("röntgen") || a.Contains("ultrason") || a.Contains("tahlil") || a.Contains("kan") ? "🔬"
+             : "🩺";
+    }
+
+    /// <summary>Hekimin bir gündeki müsaitlik aralıkları, örn. "09:00–13:00, 14:00–18:00". Yoksa null.</summary>
+    public static string? GunAraliklari(Veteriner v, DayOfWeek gun)
+    {
+        var araliklar = v.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.BaslangicSaati)
+            .Select(m => $"{m.BaslangicSaati:HH\\:mm}–{m.BitisSaati:HH\\:mm}").ToList();
+        return araliklar.Count == 0 ? null : string.Join(", ", araliklar);
+    }
+
+    /// <summary>"Bugün", "Yarın" ya da "21.12 Pazartesi".</summary>
+    public static string GunEtiketi(DateOnly tarih)
+    {
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        return tarih == bugun ? "Bugün"
+             : tarih == bugun.AddDays(1) ? "Yarın"
+             : $"{tarih:dd.MM} {GunAdi(tarih.DayOfWeek)}";
+    }
 
     /// <summary>Ad soyadın baş harfleri, örn. "Dr. Ayşe Yılmaz" → "AY".</summary>
     public static string BasHarfler(string adSoyad) =>
