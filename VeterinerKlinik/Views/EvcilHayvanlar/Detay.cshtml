@@ -16,6 +16,10 @@
             {
                 <img src="@h.FotografYolu" class="card-img-top object-fit-cover" style="height:240px" alt="@h.Ad fotoğrafı" />
             }
+            else
+            {
+                <div class="card-img-top hayvan-gorsel-yok" aria-hidden="true">@Gosterim.TurIkonu(h.Tur)</div>
+            }
             <div class="card-body">
                 <h1 class="h3 mb-3">@h.Ad</h1>
                 <dl class="row small mb-0">

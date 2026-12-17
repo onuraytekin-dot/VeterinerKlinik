@@ -36,7 +36,7 @@
         @if (Model.Hayvanlar.Count == 0)
         {
             <div class="card mb-4"><div class="card-body text-center py-5">
-                <div class="fs-1">🐾</div>
+                <div class="display-4 text-primary mb-2"><span class="pati" aria-hidden="true"></span></div>
                 <p class="text-muted">Henüz kayıtlı hayvanınız yok. Randevu alabilmek için önce hayvanınızı ekleyin.</p>
                 <a asp-controller="EvcilHayvanlar" asp-action="Ekle" class="btn btn-primary">İlk Hayvanımı Ekle</a>
             </div></div>

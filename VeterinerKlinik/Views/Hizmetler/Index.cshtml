@@ -38,7 +38,7 @@ else
                         <td class="text-muted small">@h.Aciklama</td>
                         <td class="text-end">@h.SureDakika dk</td>
                         <td class="text-end">@Gosterim.Para(h.Ucret)</td>
-                        <td class="text-center"><span class="badge bg-info text-dark">@h.Veterinerler.Count</span></td>
+                        <td class="text-center"><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">@h.Veterinerler.Count</span></td>
                         <td class="text-end text-nowrap">
                             <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
                             @if (admin)

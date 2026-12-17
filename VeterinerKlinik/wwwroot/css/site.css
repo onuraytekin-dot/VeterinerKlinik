@@ -107,6 +107,80 @@ body > .container {
   color: #fff;
 }
 
+/* Aktif sayfanın altında ince bir çizgi */
+@media (min-width: 992px) {
+  .navbar-vk .navbar-nav .nav-link.active {
+    box-shadow: inset 0 -3px 0 var(--vk-vurgu);
+  }
+}
+
+/* Pati simgesi: SVG maske, rengi yazı renginden (currentColor) alır */
+.pati {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.15em;
+  background-color: currentColor;
+  -webkit-mask: url("../img/pati.svg") center / contain no-repeat;
+  mask: url("../img/pati.svg") center / contain no-repeat;
+}
+
+.navbar-vk .navbar-brand .pati {
+  color: var(--vk-vurgu);
+  margin-right: 0.35rem;
+}
+
+/* ---------- Sayfa başlıkları ---------- */
+main h1.h3 {
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+/* ---------- Tablolar: beyaz kart içinde ---------- */
+.table-responsive {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.table-responsive > .table {
+  margin-bottom: 0;
+}
+
+.table-responsive > .table > thead > tr > th,
+.card > .table-responsive > .table > thead > tr > th {
+  background: #f8faf9;
+  color: #6b7280;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.table-responsive > .table > :not(caption) > * > *:first-child { padding-left: 1rem; }
+.table-responsive > .table > :not(caption) > * > *:last-child { padding-right: 1rem; }
+.table-responsive > .table > tbody > tr:last-child > * { border-bottom: 0; }
+
+/* Kart içindeki tablonun ikinci bir çerçevesi olmasın */
+.card .table-responsive {
+  border: 0;
+  box-shadow: none;
+  border-radius: inherit;
+}
+
+/* ---------- Detay listeleri (dl.row) ---------- */
+dl.row > dt {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+dl.row > dd {
+  color: #1f2937;
+}
+
 .navbar-vk .btn-randevu {
   background: var(--vk-vurgu);
   border-color: var(--vk-vurgu);
@@ -163,14 +237,101 @@ body > .container {
 }
 
 .hero::after {
-  content: "🐾";
+  content: "";
   position: absolute;
-  right: -1rem;
-  bottom: -2.5rem;
-  font-size: 12rem;
-  opacity: 0.12;
+  right: 2rem;
+  bottom: -2rem;
+  width: 15rem;
+  height: 15rem;
+  background-color: #fff;
+  -webkit-mask: url("../img/pati.svg") center / contain no-repeat;
+  mask: url("../img/pati.svg") center / contain no-repeat;
+  opacity: 0.1;
   transform: rotate(-20deg);
   pointer-events: none;
+}
+
+/* Fotoğrafı olmayan hayvan kartı: türüne göre büyük simge */
+.hayvan-gorsel-yok {
+  height: 180px;
+  background: linear-gradient(135deg, var(--vk-ana-acik), #f0fdfa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.5rem;
+}
+
+/* ---------- Randevu detayı özeti ---------- */
+.randevu-ozet {
+  background: #f8faf9;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.tarih-kutu {
+  width: 4rem;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.tarih-kutu .gun {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding-top: 0.25rem;
+}
+
+.tarih-kutu .ay {
+  background: var(--vk-ana);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 0.1rem 0;
+}
+
+/* ---------- Giriş / Üye ol ---------- */
+.hesap-kart {
+  overflow: hidden;
+  max-width: 920px;
+  margin: 1rem auto;
+}
+
+.hesap-yan {
+  background: linear-gradient(160deg, var(--vk-ana-koyu), var(--vk-ana) 60%, #14b8a6);
+  color: #fff;
+  padding: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hesap-yan .pati-buyuk {
+  position: absolute;
+  right: -2rem;
+  bottom: -2rem;
+  width: 11rem;
+  height: 11rem;
+  color: #fff;
+  opacity: 0.1;
+  transform: rotate(-20deg);
+}
+
+.hesap-yan li {
+  margin-bottom: 0.6rem;
+  padding-left: 1.6rem;
+  position: relative;
+}
+
+.hesap-yan li::before {
+  content: "\2713";
+  position: absolute;
+  left: 0;
+  color: var(--vk-vurgu);
+  font-weight: 700;
 }
 
 .hero .lead {

@@ -65,18 +65,19 @@ public static class Gosterim
     public static string GunKisa(DayOfWeek gun) =>
         new[] { "Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt" }[(int)gun];
 
-    /// <summary>Fotoğrafı olmayan hayvanlar için türüne göre simge.</summary>
-    public static string TurIkonu(string? tur) => tur?.Trim() switch
-    {
-        "Kedi" => "🐱",
-        "Köpek" => "🐶",
-        "Kuş" => "🐦",
-        "Tavşan" => "🐰",
-        "Hamster" => "🐹",
-        "Balık" => "🐟",
-        "Kaplumbağa" => "🐢",
-        _ => "🐾",
-    };
+    /// <summary>Fotoğrafı olmayan hayvanlar için türüne göre simge; bilinmeyen türde pati simgesi.</summary>
+    public static Microsoft.AspNetCore.Html.IHtmlContent TurIkonu(string? tur) => new Microsoft.AspNetCore.Html.HtmlString(
+        (tur?.Trim().ToLower(Tr)) switch
+        {
+            "kedi" => "🐱",
+            "köpek" => "🐶",
+            "kuş" => "🐦",
+            "tavşan" => "🐰",
+            "hamster" => "🐹",
+            "balık" => "🐟",
+            "kaplumbağa" => "🐢",
+            _ => "<span class=\"pati text-primary\" aria-hidden=\"true\"></span>",
+        });
 
     /// <summary>Ad soyadın baş harfleri, örn. "Dr. Ayşe Yılmaz" → "AY".</summary>
     public static string BasHarfler(string adSoyad) =>

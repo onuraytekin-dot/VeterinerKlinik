@@ -3,11 +3,12 @@
     ViewData["Title"] = "Üye Ol";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="h4 mb-1">Üye Ol</h2>
+<div class="card hesap-kart">
+    <div class="row g-0">
+        <partial name="_HesapYanPanel" />
+        <div class="col-md-7">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h3 fw-bold mb-1">Üye Ol</h1>
                 <p class="text-muted mb-4">Evcil hayvanlarınızı kaydedin, randevu alın, aşı takvimini takip edin.</p>
 
                 <form asp-action="Kayit" method="post" novalidate>
@@ -20,25 +21,27 @@
                     </div>
                     <div class="mb-3">
                         <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <input asp-for="Email" class="form-control" autocomplete="email" placeholder="ornek@eposta.com" />
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
-                    <div class="mb-3">
-                        <label asp-for="Sifre" class="form-label"></label>
-                        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
-                        <span asp-validation-for="Sifre" class="text-danger small"></span>
-                    </div>
-                    <div class="mb-4">
-                        <label asp-for="SifreTekrar" class="form-label"></label>
-                        <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
-                        <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Sifre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                        </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Üye Ol</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Üye Ol</button>
                 </form>
 
-                <p class="text-center mt-3 mb-0 small">
-                    Zaten hesabınız var mı? <a asp-action="Giris">Giriş yapın</a>
+                <p class="text-center mt-4 mb-0">
+                    Zaten hesabınız var mı? <a asp-action="Giris" class="fw-semibold">Giriş yapın</a>
                 </p>
             </div>
         </div>

@@ -17,6 +17,19 @@
                 <span class="badge fs-6 @durumCss">@durumAdi</span>
             </div>
             <div class="card-body">
+                <div class="randevu-ozet d-flex gap-3 align-items-center mb-4">
+                    <div class="tarih-kutu" aria-hidden="true">
+                        <div class="gun">@Model.BaslangicZamani.Day</div>
+                        <div class="ay">@Model.BaslangicZamani.ToString("MMM")</div>
+                    </div>
+                    <div>
+                        <div class="fs-5 fw-semibold">@Model.Hizmet?.Ad · @Model.EvcilHayvan?.Ad</div>
+                        <div class="text-muted">
+                            @Gosterim.GunAdi(Model.BaslangicZamani.DayOfWeek),
+                            @Model.BaslangicZamani.ToString("HH:mm")–@Model.BitisZamani.ToString("HH:mm") · @Model.Veteriner?.AdSoyad
+                        </div>
+                    </div>
+                </div>
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Tarih / Saat</dt>
                     <dd class="col-sm-8">@Gosterim.TarihSaat(Model.BaslangicZamani) – @Model.BitisZamani.ToString("HH:mm")</dd>
@@ -69,7 +82,7 @@
                 @if (sahipVeyaAdmin && RandevuServisi.IptalEdilebilirMi(Model))
                 {
                     <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');">
-                        <button type="submit" class="btn btn-sm btn-outline-warning">İptal Et</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
                     </form>
                 }
                 @if (kim.AdminMi)
