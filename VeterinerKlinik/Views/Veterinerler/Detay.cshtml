@@ -2,99 +2,124 @@
 @{
     ViewData["Title"] = Model.AdSoyad;
     var admin = User.IsInRole(Roller.Admin);
+    var randevuAlabilir = !admin && !User.IsInRole(Roller.Veteriner);
     var calismaSaatleri = (List<CalismaSaati>)ViewBag.CalismaSaatleri;
     var form = (MusaitlikFormViewModel)ViewBag.MusaitlikFormu;
 }
 
-<div class="row g-4">
-    <div class="col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h1 class="h4 mb-0">@Model.AdSoyad</h1>
-                <p class="text-muted">@Model.Unvan</p>
-                <dl class="row small mb-0">
-                    <dt class="col-5">Telefon</dt>
-                    <dd class="col-7">@(Model.Telefon ?? "—")</dd>
-                    <dt class="col-5">Uzmanlık</dt>
-                    <dd class="col-7">
-                        @foreach (var u in Model.Uzmanliklar.OrderBy(u => u.Ad))
-                        {
-                            <span class="badge bg-primary me-1">@u.Ad</span>
-                        }
-                    </dd>
-                    <dt class="col-5">Hizmetler</dt>
-                    <dd class="col-7">
-                        @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
-                        {
-                            <div>@h.Ad <span class="text-muted">(@h.SureDakika dk)</span></div>
-                        }
-                    </dd>
-                    @if (admin)
-                    {
-                        <dt class="col-5">Giriş Hesabı</dt>
-                        <dd class="col-7">@(Model.Kullanici?.Email ?? "Yok")</dd>
-                    }
-                </dl>
-            </div>
-            @if (admin)
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index">Veterinerler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.AdSoyad</li>
+    </ol>
+</nav>
+
+@* -------- Profil bandı -------- *@
+<section class="detay-bant mb-4">
+    <div class="d-flex flex-wrap gap-4 align-items-center">
+        <span class="avatar avatar-bant">@Gosterim.BasHarfler(Model.AdSoyad)</span>
+        <div class="flex-grow-1">
+            <h1 class="h2 fw-bold mb-0">@Model.AdSoyad</h1>
+            <div class="opacity-75 mb-2">@Model.Unvan</div>
+            @foreach (var u in Model.Uzmanliklar.OrderBy(u => u.Ad))
             {
-                <div class="card-footer bg-transparent">
-                    <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                    <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                <span class="badge bg-light text-dark me-1">@u.Ad</span>
+            }
+        </div>
+        <div class="d-flex gap-3 text-center">
+            <div class="bant-kutu"><div class="small opacity-75">Hizmet</div><div class="fs-4 fw-bold">@Model.Hizmetler.Count</div></div>
+            <div class="bant-kutu"><div class="small opacity-75">Çalışma günü</div><div class="fs-4 fw-bold">@Model.Musaitlikler.Select(m => m.Gun).Distinct().Count()</div></div>
+        </div>
+    </div>
+    @if (admin)
+    {
+        <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-light btn-sm">Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-light btn-sm">Sil</a>
+            <span class="small opacity-75 ms-2">Telefon: @(Model.Telefon ?? "—") · Giriş hesabı: @(Model.Kullanici?.Email ?? "Yok")</span>
+        </div>
+    }
+</section>
+
+<div class="row g-4">
+    @* -------- Verdiği hizmetler -------- *@
+    <div class="col-lg-6" id="hizmetler">
+        <h2 class="h5 bolum-baslik">Verdiği Hizmetler</h2>
+        @if (Model.Hizmetler.Count == 0)
+        {
+            <p class="text-muted">Bu hekime henüz hizmet tanımlanmamış.</p>
+        }
+        <div class="list-group">
+            @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+            {
+                <div class="list-group-item d-flex gap-3 align-items-center py-3">
+                    <span class="ikon-kutu">@Gosterim.HizmetIkonu(h.Ad)</span>
+                    <div class="flex-grow-1">
+                        <a asp-controller="Hizmetler" asp-action="Detay" asp-route-id="@h.Id" class="fw-semibold text-reset">@h.Ad</a>
+                        <div class="small text-muted">@h.SureDakika dk · @Gosterim.Para(h.Ucret)</div>
+                    </div>
+                    @if (randevuAlabilir)
+                    {
+                        <a asp-controller="Randevular" asp-action="Ekle" asp-route-hizmetId="@h.Id" asp-route-veterinerId="@Model.Id"
+                           class="btn btn-sm btn-primary">Randevu Al</a>
+                    }
                 </div>
             }
         </div>
-        <a asp-action="Index" class="btn btn-link px-0 mt-2">&larr; Hekim listesine dön</a>
     </div>
 
-    <div class="col-lg-7">
-        <h2 class="h5">Haftalık Müsaitlik</h2>
+    @* -------- Haftalık müsaitlik -------- *@
+    <div class="col-lg-6">
+        <h2 class="h5 bolum-baslik mb-1">Haftalık Müsaitlik</h2>
         <p class="text-muted small">Randevular yalnızca bu saat aralıklarına alınabilir.</p>
 
-        <table class="table table-sm align-middle">
-            <thead class="table-light">
-                <tr><th>Gün</th><th>Saat Aralığı</th><th class="text-muted small">Klinik</th>@if (admin) { <th></th> }</tr>
-            </thead>
-            <tbody>
-                @foreach (var gun in Gosterim.HaftaGunleri)
-                {
-                    var araliklar = Model.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.BaslangicSaati).ToList();
-                    var klinik = calismaSaatleri.FirstOrDefault(c => c.Gun == gun);
-                    var klinikMetni = klinik is null || klinik.KapaliMi ? "Kapalı" : $"{klinik.AcilisSaati:HH\\:mm}-{klinik.KapanisSaati:HH\\:mm}";
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr><th>Gün</th><th>Saat Aralığı</th><th>Klinik</th>@if (admin) { <th></th> }</tr>
+                </thead>
+                <tbody>
+                    @foreach (var gun in Gosterim.HaftaGunleri)
+                    {
+                        var araliklar = Model.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.BaslangicSaati).ToList();
+                        var klinik = calismaSaatleri.FirstOrDefault(c => c.Gun == gun);
+                        var klinikMetni = klinik is null || klinik.KapaliMi ? "Kapalı" : $"{klinik.AcilisSaati:HH\\:mm}-{klinik.KapanisSaati:HH\\:mm}";
+                        var bugunMu = gun == DateTime.Today.DayOfWeek;
 
-                    if (araliklar.Count == 0)
-                    {
-                        <tr class="text-muted">
-                            <td>@Gosterim.GunAdi(gun)</td>
-                            <td>—</td>
-                            <td class="small">@klinikMetni</td>
-                            @if (admin) { <td></td> }
-                        </tr>
+                        if (araliklar.Count == 0)
+                        {
+                            <tr class="text-muted @(bugunMu ? "bugun-satir" : "")">
+                                <td>@Gosterim.GunAdi(gun)</td>
+                                <td>Çalışmıyor</td>
+                                <td class="small">@klinikMetni</td>
+                                @if (admin) { <td></td> }
+                            </tr>
+                        }
+                        @foreach (var m in araliklar)
+                        {
+                            <tr class="@(bugunMu ? "bugun-satir" : "")">
+                                <td class="fw-semibold">@Gosterim.GunAdi(gun)</td>
+                                <td><span class="badge rounded-pill bg-primary-subtle text-primary-emphasis fs-6 fw-normal">@m.BaslangicSaati.ToString("HH:mm") – @m.BitisSaati.ToString("HH:mm")</span></td>
+                                <td class="small text-muted">@klinikMetni</td>
+                                @if (admin)
+                                {
+                                    <td class="text-end">
+                                        <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu müsaitlik aralığı silinsin mi?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
                     }
-                    @foreach (var m in araliklar)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@Gosterim.GunAdi(gun)</td>
-                            <td>@m.BaslangicSaati.ToString("HH:mm") – @m.BitisSaati.ToString("HH:mm")</td>
-                            <td class="small text-muted">@klinikMetni</td>
-                            @if (admin)
-                            {
-                                <td class="text-end">
-                                    <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline"
-                                          onsubmit="return confirm('Bu müsaitlik aralığı silinsin mi?');">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                                    </form>
-                                </td>
-                            }
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
 
         @if (admin)
         {
-            <div class="card bg-light border-0">
+            <div class="card mt-3">
                 <div class="card-body">
                     <h3 class="h6">Müsaitlik Ekle</h3>
                     <form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end">

@@ -220,6 +220,10 @@ Uygun saatler, aynı kurallarla hekim bazında 15 dakikalık adımlarla hesaplan
 |---|---|
 | ![Ana sayfa](docs/ekran-goruntuleri/01-ana-sayfa.png) | ![Üye ol](docs/ekran-goruntuleri/02-kayit.png) |
 
+| Hizmet detayı: hekim başına en yakın boş saatler (tıklanınca randevu formu dolu açılır) |
+|---|
+| ![Hizmet detayı](docs/ekran-goruntuleri/13-hizmet-detay.png) |
+
 ### Üye
 
 | Üye ana sayfası (aşı uyarısı, hayvanlar, yaklaşan randevular) | Hayvan detayı ve aşı geçmişi |
@@ -246,9 +250,9 @@ Uygun saatler, aynı kurallarla hekim bazında 15 dakikalık adımlarla hesaplan
 |---|---|
 | ![Yönetim paneli](docs/ekran-goruntuleri/09-yonetim-paneli.png) | ![Çalışma saatleri](docs/ekran-goruntuleri/10-calisma-saatleri.png) |
 
-| Veteriner yönetimi | Kullanıcılar |
+| Veteriner profili ve müsaitlik yönetimi | Kullanıcılar |
 |---|---|
-| ![Veterinerler](docs/ekran-goruntuleri/11-veterinerler.png) | ![Kullanıcılar](docs/ekran-goruntuleri/12-uyeler.png) |
+| ![Veteriner profili](docs/ekran-goruntuleri/11-veterinerler.png) | ![Kullanıcılar](docs/ekran-goruntuleri/12-uyeler.png) |
 
 ## 8. REST API
 

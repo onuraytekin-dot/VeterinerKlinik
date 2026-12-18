@@ -2,10 +2,14 @@
 @{
     ViewData["Title"] = "Veteriner Hekimlerimiz";
     var admin = User.IsInRole(Roller.Admin);
+    var veteriner = User.IsInRole(Roller.Veteriner);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Veteriner Hekimlerimiz</h1>
+<div class="sayfa-baslik mb-4">
+    <div>
+        <h1 class="h3 mb-1">Veteriner Hekimlerimiz</h1>
+        <p class="text-muted mb-0">Uzmanlık alanları, verdikleri hizmetler ve haftalık çalışma günleriyle hekimlerimiz.</p>
+    </div>
     @if (admin)
     {
         <a asp-action="Ekle" class="btn btn-primary">+ Yeni Veteriner</a>
@@ -17,39 +21,56 @@
     <div class="alert alert-info">Henüz tanımlı veteriner yok.</div>
 }
 
-<div class="row row-cols-1 row-cols-md-2 g-3">
+<div class="row row-cols-1 row-cols-lg-2 g-3">
     @foreach (var v in Model)
     {
         <div class="col">
-            <div class="card h-100 shadow-sm">
+            <div class="card h-100 card-hover">
                 <div class="card-body">
-                    <h2 class="h5 card-title mb-0">@v.AdSoyad</h2>
-                    <p class="text-muted small">@v.Unvan</p>
+                    <div class="d-flex gap-3 mb-3">
+                        <span class="avatar avatar-buyuk">@Gosterim.BasHarfler(v.AdSoyad)</span>
+                        <div>
+                            <h2 class="h5 mb-0">
+                                <a asp-action="Detay" asp-route-id="@v.Id" class="stretched-link text-reset text-decoration-none">@v.AdSoyad</a>
+                            </h2>
+                            <div class="text-muted small mb-2">@v.Unvan</div>
+                            @foreach (var u in v.Uzmanliklar.OrderBy(u => u.Ad))
+                            {
+                                <span class="badge bg-light text-dark border me-1">@u.Ad</span>
+                            }
+                        </div>
+                    </div>
 
-                    <div class="mb-2">
-                        @foreach (var u in v.Uzmanliklar.OrderBy(u => u.Ad))
+                    <div class="small text-muted mb-1">Verdiği hizmetler</div>
+                    <div class="mb-3">
+                        @if (v.Hizmetler.Count == 0) { <span class="text-muted small">—</span> }
+                        @foreach (var h in v.Hizmetler.OrderBy(h => h.Ad))
                         {
-                            <span class="badge bg-primary me-1">@u.Ad</span>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis me-1 mb-1">@Gosterim.HizmetIkonu(h.Ad) @h.Ad</span>
                         }
                     </div>
-                    <p class="small mb-1">
-                        <strong>Hizmetler:</strong>
-                        @(v.Hizmetler.Count == 0 ? "—" : string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad)))
-                    </p>
-                    <p class="small mb-0">
-                        <strong>Çalışma günleri:</strong>
-                        @(v.Musaitlikler.Count == 0 ? "Tanımlanmamış"
-                            : string.Join(", ", v.Musaitlikler.Select(m => m.Gun).Distinct()
-                                .OrderBy(Gosterim.GunSirasi).Select(Gosterim.GunAdi)))
-                    </p>
+
+                    <div class="small text-muted mb-1">Çalışma günleri</div>
+                    <div class="gun-seridi">
+                        @foreach (var g in Gosterim.HaftaGunleri)
+                        {
+                            var aralik = Gosterim.GunAraliklari(v, g);
+                            <span class="gun-hap @(aralik is null ? "" : "acik")" title="@(aralik ?? "Çalışmıyor")">@Gosterim.GunKisa(g)</span>
+                        }
+                    </div>
                 </div>
                 <div class="card-footer bg-transparent text-end">
-                    <a asp-action="Detay" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                    @if (admin)
-                    {
-                        <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                        <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                    }
+                    <div class="position-relative d-inline-block" style="z-index:2">
+                        @if (admin)
+                        {
+                            <a asp-action="Duzenle" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Sil" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                        else if (!veteriner && v.Hizmetler.Count > 0)
+                        {
+                            <a asp-action="Detay" asp-route-id="@v.Id" asp-fragment="hizmetler" class="btn btn-sm btn-primary">Randevu Al</a>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
